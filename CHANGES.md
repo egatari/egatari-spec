@@ -2,12 +2,13 @@
 
 Egatari 1.0 is an Editor's Draft: `main` is the live draft and may change at any time. Dated snapshots are tagged `wd-YYYY-MM-DD` (Working Draft); a second snapshot on the same day adds a letter (`wd-YYYY-MM-DDb`). Implementations say which snapshot they follow (for example, "Egatari Studio 0.4.6 follows Egatari 1.0 WD 2026-10-24"). Nothing is stable before 1.0 is frozen; snapshots exist so that implementations and files can name the draft they were built against.
 
-## Since WD 2026-11-28
+## Since WD 2026-11-30
 
 Changes on `main` after the snapshot; they will be in the next Working Draft.
 
-- §3.3 **resolving components on rebuild**: a rebuild uses the name, version and `sha256` the file records, with any copy whose hash matches (the code embedded for playing is not such a copy); a producer's catalogue applies only to components the file does not record; an unresolved component is never swapped silently. `egatari.json` `components` lists a name's versions as an ascending array when the file carries more than one (a single version stays a string) (owner 2026-11-30, handoff #121/#122).
+## WD 2026-11-30
 
+- §3.3 **resolving components on rebuild**: a rebuild uses the name, version and `sha256` the file records, with any copy whose hash matches (the code embedded for playing is not such a copy); a producer's catalogue applies only to components the file does not record; an unresolved component is never swapped silently. `egatari.json` `components` lists a name's versions as an ascending array when the file carries more than one (a single version stays a string) (owner 2026-11-30, handoff #121/#122).
 - §8.4 *Theme colours*, clarification: colours fixed by the convention of a field (element colours of molecular models, flame test colours, wiring colours) are object colours and use `--obj-*`, not `--emph` or `--series-*`, also when the thing does not have that colour itself (owner 2026-11-29, handoff #117).
 
 ## WD 2026-11-28
