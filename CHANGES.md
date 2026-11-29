@@ -6,7 +6,7 @@ Egatari 1.0 is an Editor's Draft: `main` is the live draft and may change at any
 
 Changes on `main` after the snapshot; they will be in the next Working Draft.
 
-- §3.3 **resolving components on rebuild**: a rebuild uses the name, version and `sha256` the file records (the copy carried in the file or any copy with the same hash); a producer's catalogue applies only to components the file does not record; an unresolved component is never swapped silently. `egatari.json` `components` lists a name's versions as an ascending array when the file carries more than one (a single version stays a string) (owner 2026-11-30, handoff #121/#122).
+- §3.3 **resolving components on rebuild**: a rebuild uses the name, version and `sha256` the file records, with any copy whose hash matches (the code embedded for playing is not such a copy); a producer's catalogue applies only to components the file does not record; an unresolved component is never swapped silently. `egatari.json` `components` lists a name's versions as an ascending array when the file carries more than one (a single version stays a string) (owner 2026-11-30, handoff #121/#122).
 
 - §8.4 *Theme colours*, clarification: colours fixed by the convention of a field (element colours of molecular models, flame test colours, wiring colours) are object colours and use `--obj-*`, not `--emph` or `--series-*`, also when the thing does not have that colour itself (owner 2026-11-29, handoff #117).
 
