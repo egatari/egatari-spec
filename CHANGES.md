@@ -6,6 +6,8 @@ Egatari 1.0 is an Editor's Draft: `main` is the live draft and may change at any
 
 Changes on `main` after the snapshot; they will be in the next Working Draft.
 
+- LMS Binding (SCORM 1.2) §1, recommendation: packagers SHOULD name the ZIP file with ASCII letters, digits, `-`, `_` and `.` only; the title in `imsmanifest.xml` keeps any script (ILIAS refused Japanese file names; owner 2026-11-30, handoff #124).
+
 ## WD 2026-11-30
 
 - §3.3 **resolving components on rebuild**: a rebuild uses the name, version and `sha256` the file records, with any copy whose hash matches (the code embedded for playing is not such a copy); a producer's catalogue applies only to components the file does not record; an unresolved component is never swapped silently. `egatari.json` `components` lists a name's versions as an ascending array when the file carries more than one (a single version stays a string) (owner 2026-11-30, handoff #121/#122).

@@ -15,6 +15,8 @@ A ZIP file containing, at its root:
 
 The package MUST NOT add other launch files or modify the Egatari file: extracting `index.html` from the package gives back the original Egatari file, still playable and editable. Packagers MAY add the SCORM 1.2 XSD files; LMSs do not require them.
 
+Packagers SHOULD give the ZIP file a name made of ASCII letters, digits, `-`, `_` and `.` only (for example from the working folder's name or the `docId`), even when the title is in another script: some LMSs refuse to import a package whose file name has other characters (ILIAS refused Japanese file names, 2026-11). The title shown in the LMS comes from `imsmanifest.xml` and keeps any script. A name the author chooses is used as given.
+
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
 <manifest identifier="egatari-{docId}" version="1"
