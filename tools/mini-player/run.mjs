@@ -1,10 +1,10 @@
 // Run the mini player (tools/mini-player/mini-player.js) on a page and report what a conforming host sees.
 //
-//   node tools/mini-player/run.mjs <page.html> [--expect <expect.json>] [--chrome <path>]
+//   node tools/mini-player/run.mjs <file.ega.html | page.html> [--expect <expect.json>] [--chrome <path>]
 //   node tools/mini-player/run.mjs --all     (npm run test:player) every document fixture whose expect.json has a "miniPlayer" member
 //
-// <page.html> holds an Egatari file's slides, styles and parts with the bundled player removed (how the parts are taken out of a
-// file is defined by the parts placement, handoff #121). The runner loads the mini player into it, starts it, and visits every
+// An .ega.html file is first turned into a page (pageOf, below): its slides, styles, data blocks and parts, with the bundled
+// player removed. A .html page is used as it is. The runner loads the mini player into it, starts it, and visits every
 // step of every slide: first at a time inside the step, then at the final state. It checks
 //   - no page errors, and no exception escaping a part (the mini player records those it catches, §6.1 Containment);
 //   - determinism (§1, §6.1 Identifiers): each component's rendering at (i, K, ∞) is the same when reached directly and when
@@ -104,10 +104,19 @@ function compare(report, expect) {
   return out;
 }
 
-// The page for a document fixture: its slides, styles and parts with the bundled player left out. How parts are found in a file
-// is the parts placement (handoff #121, pending); until it is in the specification no fixture declares "miniPlayer".
-export function pageOf() {
-  throw new Error('taking the parts out of a file waits on the parts placement (handoff #121)');
+// The page for a document: the file with every executable <script> removed except the parts registry and the parts
+// (§6.1 Placement: <script data-egatari-registry>, then <script data-egatari-part="name@version">). Data blocks (a type other
+// than JavaScript, such as deck-meta and the index) stay. The bundled player is not run: the mini player plays from these parts.
+// Script elements are found as an HTML parser finds them at the top level of the document's raw text: an element's content runs
+// to the first "</script" (any case), which escaping (§6.1 Placement) keeps out of the parts.
+const DATA_TYPE = /^\s*(?!(?:text|application)\/(?:x-)?(?:java|ecma)script\b|module\b)[^\s;]+/i;
+export function pageOf(html) {
+  return String(html).replace(/<script\b([^>]*)>[\s\S]*?<\/script\s*>/gi, (el, attrs) => {
+    if (/\sdata-egatari-(?:registry|part)(?:[\s=>]|$)/i.test(attrs + ' ')) return el;
+    const type = /\stype\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i.exec(attrs);
+    const t = type ? (type[1] ?? type[2] ?? type[3]) : '';
+    return t && DATA_TYPE.test(t) ? el : '';
+  });
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url) && all) {
@@ -122,10 +131,15 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     console.log((problems.length ? 'FAIL ' : 'ok   ') + c.name + (problems.length ? ': ' + problems.join('; ') : ''));
     if (problems.length) failed++;
   }
-  console.log(cases.length ? `${cases.length - failed}/${cases.length} fixtures play in the mini player` : 'no document fixture declares "miniPlayer" yet (the parts placement is pending, handoff #121)');
+  console.log(cases.length ? `${cases.length - failed}/${cases.length} fixtures play in the mini player` : 'no document fixture declares "miniPlayer"');
   process.exit(failed ? 1 : 0);
 } else if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const report = await runPage(page);
+  let target = page;
+  if (/\.ega\.html$/i.test(page)) {
+    target = path.join(fs.mkdtempSync(path.join((await import('node:os')).tmpdir(), 'mini-player-')), path.basename(page).replace(/\.ega\.html$/i, '.page.html'));
+    fs.writeFileSync(target, pageOf(fs.readFileSync(page, 'utf8')));
+  }
+  const report = await runPage(target);
   console.log(JSON.stringify(report, null, 1));
   if (expectPath) {
     const problems = compare(report, JSON.parse(fs.readFileSync(expectPath, 'utf8')));
