@@ -1,6 +1,7 @@
 // Run the mini player (tools/mini-player/mini-player.js) on a page and report what a conforming host sees.
 //
 //   node tools/mini-player/run.mjs <page.html> [--expect <expect.json>] [--chrome <path>]
+//   node tools/mini-player/run.mjs --all     (npm run test:player) every document fixture whose expect.json has a "miniPlayer" member
 //
 // <page.html> holds an Egatari file's slides, styles and parts with the bundled player removed (how the parts are taken out of a
 // file is defined by the parts placement, handoff #121). The runner loads the mini player into it, starts it, and visits every
@@ -12,8 +13,8 @@
 // and prints a JSON report. With --expect it compares the report with the fixture's expectations and exits 1 on a difference:
 //   {"registry": {"defined": [...], "failed": [{name, version, reason}]}, "reports": [{code}], "steps": {"<slide key>": max},
 //    "deterministic": true}
-// Members left out are not compared. The browser is Chromium through playwright-core (a dev dependency of this repository),
-// or the Chrome at --chrome / CHROME_PATH.
+// Members left out are not compared. The browser is the system's Chrome through playwright-core (a dev dependency of this
+// repository; no browser is downloaded): the Chrome at --chrome or CHROME_PATH, else the installed Chrome (channel "chrome").
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -23,8 +24,10 @@ const args = process.argv.slice(2);
 const opt = (name) => { const i = args.indexOf(name); return i >= 0 ? args.splice(i, 2)[1] : null; };
 const expectPath = opt('--expect');
 const chrome = opt('--chrome') || process.env.CHROME_PATH || null;
+const all = args.includes('--all');
+if (all) args.splice(args.indexOf('--all'), 1);
 const page = args[0];
-if (!page) { console.error('usage: node tools/mini-player/run.mjs <page.html> [--expect <expect.json>] [--chrome <path>]'); process.exit(2); }
+if (!page && !all) { console.error('usage: node tools/mini-player/run.mjs <page.html> [--expect <expect.json>] [--chrome <path>] | --all'); process.exit(2); }
 
 let chromium;
 try { ({ chromium } = await import('playwright-core')); } catch {
@@ -33,7 +36,7 @@ try { ({ chromium } = await import('playwright-core')); } catch {
 }
 
 export async function runPage(file, { executablePath = chrome } = {}) {
-  const browser = await chromium.launch(executablePath ? { executablePath } : {});
+  const browser = await chromium.launch(executablePath ? { executablePath } : { channel: 'chrome' });
   try {
     const p = await browser.newPage({ viewport: { width: 1280, height: 720 } });
     const pageErrors = [];
@@ -101,7 +104,27 @@ function compare(report, expect) {
   return out;
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+// The page for a document fixture: its slides, styles and parts with the bundled player left out. How parts are found in a file
+// is the parts placement (handoff #121, pending); until it is in the specification no fixture declares "miniPlayer".
+export function pageOf() {
+  throw new Error('taking the parts out of a file waits on the parts placement (handoff #121)');
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url) && all) {
+  const dir = path.join(HERE, '..', '..', 'fixtures', 'documents-1.0');
+  const cases = fs.readdirSync(dir).filter((f) => f.endsWith('.expect.json')).map((f) => ({ name: f.slice(0, -'.expect.json'.length), expect: JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')) }))
+    .filter((c) => c.expect.miniPlayer);
+  let failed = 0;
+  for (const c of cases) {
+    const tmp = path.join(fs.mkdtempSync(path.join((await import('node:os')).tmpdir(), 'mini-player-')), c.name + '.page.html');
+    fs.writeFileSync(tmp, pageOf(fs.readFileSync(path.join(dir, c.name + '.ega.html'), 'utf8')));
+    const problems = compare(await runPage(tmp), c.expect.miniPlayer);
+    console.log((problems.length ? 'FAIL ' : 'ok   ') + c.name + (problems.length ? ': ' + problems.join('; ') : ''));
+    if (problems.length) failed++;
+  }
+  console.log(cases.length ? `${cases.length - failed}/${cases.length} fixtures play in the mini player` : 'no document fixture declares "miniPlayer" yet (the parts placement is pending, handoff #121)');
+  process.exit(failed ? 1 : 0);
+} else if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const report = await runPage(page);
   console.log(JSON.stringify(report, null, 1));
   if (expectPath) {
