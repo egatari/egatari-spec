@@ -14,7 +14,7 @@
 (function () {
   "use strict";
   var STAGE_W = 1280, STAGE_H = 720;
-  var reports = [], errors = [], visitedSet = Object.create(null);
+  var reports = [], errors = [], visitedSet = Object.create(null), failedEls = new Set();
   var slides = [], cur = { i: 0, K: 0 }, started = false;
 
   // §8.0 Structure: slides are <section class="slide"> inside #stage, in document order
@@ -67,12 +67,15 @@
     var h = s.querySelector("h1, h2");
     return { el: s, key: s.id || String(i), title: h ? (h.getAttribute("data-title") || h.textContent.trim()) : "", max: max, concl: !!concl && !isStatic && !s.classList.contains("noconcl"), comps: info, auto: auto };
   }
-  function ctxFor(sl, extra) {
+  function ctxFor(sl, extra, el) {
     return Object.assign({
       mode: "talk", preview: false, slide: sl.key, instant: false, reset: false, entered: false, lang: lang(),
       slides: slides.map(function (x) { return Object.freeze({ key: x.key, title: x.title, steps: x.max, concl: x.concl }); }),
       go: function (key, step) { var j = slides.findIndex(function (x) { return x.key === key; }); if (j >= 0) go(j, step === undefined ? 0 : step); },
-      report: function (code, message) { reports.push({ slide: sl.key, code: String(code), message: String(message) }); },
+      report: function (code, message) {
+        reports.push({ slide: sl.key, element: el ? el.localName + (el.id ? '#' + el.id : '') : null, code: String(code), message: String(message) });
+        if (el && String(code) === 'error') failedEls.add(el);   // a contained failure: the part shows its fallback from now on (§6.1)
+      },
       visited: function (key) { return !!visitedSet[key]; },
       extend: function () { return 0; },
       answer: function () {},
@@ -95,14 +98,14 @@
       if (!c.mounted) return;
       var rel = kNum - c.from + 1, k = Math.max(0, Math.min(c.steps, rel));
       var tt = rel >= 1 && rel <= c.steps ? t : Infinity;   // §8.4: outside its range the component is at (k, ∞)
-      var ctx = ctxFor(sl, flags);
+      var ctx = ctxFor(sl, flags, c.el);
       safe(c.el, "render", function () { c.el.render(k, tt, ctx); });
     });
   }
   function mountSlide(sl) {
     sl.comps.forEach(function (c) {
       if (c.mounted) return;
-      var ctx = ctxFor(sl, { instant: true });
+      var ctx = ctxFor(sl, { instant: true }, c.el);
       safe(c.el, "mount", function () { c.el.mount(ctx); });
       c.mounted = true;   // a part that threw is contained; it still counts as mounted so the player does not retry
     });
@@ -118,7 +121,7 @@
     show(i);
     visitedSet[sl.key] = true;
     mountSlide(sl);
-    if (entered) sl.comps.forEach(function (c) { if (typeof c.el.layout === "function") { var ctx = ctxFor(sl, { instant: true, entered: false }); safe(c.el, "layout", function () { c.el.layout(ctx); }); } });
+    if (entered) sl.comps.forEach(function (c) { if (typeof c.el.layout === "function") { var ctx = ctxFor(sl, { instant: true, entered: false }, c.el); safe(c.el, "layout", function () { c.el.layout(ctx); }); } });
     showSteps(sl, K);
     renderAt(sl, K, t, { entered: entered, instant: t === Infinity });
     cur = { i: i, K: K };
@@ -145,5 +148,7 @@
       return slides.length ? go(0, 0) : state();
     });
   }
-  globalThis.MiniPlayer = Object.freeze({ start: start, go: go, seek: seek, state: state });
+  // whether a component has reported a contained failure (code error): its later renderings are its fallback, not a function of (k, t)
+  function failed(el) { return failedEls.has(el); }
+  globalThis.MiniPlayer = Object.freeze({ start: start, go: go, seek: seek, state: state, failed: failed });
 })();

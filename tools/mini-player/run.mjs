@@ -1,0 +1,112 @@
+// Run the mini player (tools/mini-player/mini-player.js) on a page and report what a conforming host sees.
+//
+//   node tools/mini-player/run.mjs <page.html> [--expect <expect.json>] [--chrome <path>]
+//
+// <page.html> holds an Egatari file's slides, styles and parts with the bundled player removed (how the parts are taken out of a
+// file is defined by the parts placement, handoff #121). The runner loads the mini player into it, starts it, and visits every
+// step of every slide: first at a time inside the step, then at the final state. It checks
+//   - no page errors, and no exception escaping a part (the mini player records those it catches, §6.1 Containment);
+//   - determinism (§1, §6.1 Identifiers): each component's rendering at (i, K, ∞) is the same when reached directly and when
+//     reached again after visiting the last step of the last slide (a component that reported a contained failure, code error,
+//     shows its fallback and is left out);
+// and prints a JSON report. With --expect it compares the report with the fixture's expectations and exits 1 on a difference:
+//   {"registry": {"defined": [...], "failed": [{name, version, reason}]}, "reports": [{code}], "steps": {"<slide key>": max},
+//    "deterministic": true}
+// Members left out are not compared. The browser is Chromium through playwright-core (a dev dependency of this repository),
+// or the Chrome at --chrome / CHROME_PATH.
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const args = process.argv.slice(2);
+const opt = (name) => { const i = args.indexOf(name); return i >= 0 ? args.splice(i, 2)[1] : null; };
+const expectPath = opt('--expect');
+const chrome = opt('--chrome') || process.env.CHROME_PATH || null;
+const page = args[0];
+if (!page) { console.error('usage: node tools/mini-player/run.mjs <page.html> [--expect <expect.json>] [--chrome <path>]'); process.exit(2); }
+
+let chromium;
+try { ({ chromium } = await import('playwright-core')); } catch {
+  console.error('run.mjs needs playwright-core (npm install) and a Chromium or Chrome (--chrome or CHROME_PATH)');
+  process.exit(2);
+}
+
+export async function runPage(file, { executablePath = chrome } = {}) {
+  const browser = await chromium.launch(executablePath ? { executablePath } : {});
+  try {
+    const p = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+    const pageErrors = [];
+    p.on('pageerror', (e) => pageErrors.push(String(e.message)));
+    await p.goto(pathToFileURL(path.resolve(file)).href);
+    await p.addScriptTag({ content: fs.readFileSync(path.join(HERE, 'mini-player.js'), 'utf8') });
+    const st = await p.evaluate(() => globalThis.MiniPlayer.start());
+    const keysOf = (s) => [...Array.from({ length: s.max + 1 }, (_, k) => k), ...(s.concl ? ['concl'] : [])];
+    // the components' rendering, as markup (what a part writes into its element and shadow root)
+    // each component as [its index among the document's components, its markup]; compared below only for components that never
+    // reported a contained failure (they show their fallback from the failure on)
+    const snap = () => p.evaluate(() => {
+      const all = Array.from(document.querySelectorAll('#stage *')).filter((e) => e.localName.includes('-') && customElements.get(e.localName));
+      return Array.from(document.querySelectorAll('#stage section.slide')).filter((s) => s.style.display !== 'none')
+        .flatMap((s) => Array.from(s.querySelectorAll('*')).filter((e) => all.includes(e)))
+        .map((e) => [all.indexOf(e), e.localName + ':' + e.innerHTML + (e.shadowRoot ? '|' + e.shadowRoot.innerHTML : '')]);
+    });
+    const failedIdx = () => p.evaluate(() => Array.from(document.querySelectorAll('#stage *')).filter((e) => e.localName.includes('-') && customElements.get(e.localName))
+      .map((e, j) => (globalThis.MiniPlayer.failed(e) ? j : -1)).filter((j) => j >= 0));
+    const first = [];
+    for (let i = 0; i < st.slides.length; i++) {
+      for (const K of keysOf(st.slides[i])) {
+        await p.evaluate(([i, K]) => globalThis.MiniPlayer.seek(i, K, 0.25), [i, K]);
+        await p.evaluate(([i, K]) => globalThis.MiniPlayer.go(i, K), [i, K]);
+        first.push({ i, K, snap: await snap() });
+      }
+    }
+    const differ = [], second = [];
+    for (const f of first) {
+      await p.evaluate(([i, K]) => globalThis.MiniPlayer.go(i, K), [f.i, f.K]);
+      second.push(await snap());
+    }
+    const skip = new Set(await failedIdx());
+    const kept = (x) => JSON.stringify(x.filter(([j]) => !skip.has(j)));
+    first.forEach((f, n) => { if (kept(second[n]) !== kept(f.snap)) differ.push({ slide: st.slides[f.i].key, step: f.K }); });
+    const end = await p.evaluate(() => globalThis.MiniPlayer.state());
+    return {
+      deckGlobal: await p.evaluate(() => typeof globalThis.DECK),
+      steps: Object.fromEntries(end.slides.map((s) => [s.key, s.max])),
+      slides: end.slides, registry: end.registry, reports: end.reports, errors: end.errors, pageErrors,
+      deterministic: differ.length === 0, differ,
+    };
+  } finally { await browser.close(); }
+}
+
+function compare(report, expect) {
+  const out = [];
+  if (report.deckGlobal !== 'undefined') out.push('the page still has the bundled player (DECK is defined)');
+  if (report.pageErrors.length) out.push(`page errors: ${report.pageErrors.join(' | ')}`);
+  if (report.errors.length) out.push(`exceptions reached the player: ${report.errors.map((e) => `${e.element}.${e.call}: ${e.message}`).join(' | ')}`);
+  if (expect.registry) {
+    const r = report.registry || { defined: [], failed: [] };
+    if (expect.registry.defined && JSON.stringify(r.defined) !== JSON.stringify(expect.registry.defined)) out.push(`registry.defined ${JSON.stringify(r.defined)} ≠ ${JSON.stringify(expect.registry.defined)}`);
+    if (expect.registry.failed) {
+      const got = r.failed.map((f) => `${f.name}@${f.version}:${f.reason}`), want = expect.registry.failed.map((f) => `${f.name}@${f.version}:${f.reason}`);
+      if (JSON.stringify(got) !== JSON.stringify(want)) out.push(`registry.failed ${JSON.stringify(got)} ≠ ${JSON.stringify(want)}`);
+    }
+  }
+  if (expect.reports) {
+    const got = report.reports.map((x) => x.code), want = expect.reports.map((x) => x.code);
+    if (JSON.stringify(got) !== JSON.stringify(want)) out.push(`reports ${JSON.stringify(got)} ≠ ${JSON.stringify(want)}`);
+  }
+  if (expect.steps && JSON.stringify(report.steps) !== JSON.stringify(expect.steps)) out.push(`steps ${JSON.stringify(report.steps)} ≠ ${JSON.stringify(expect.steps)}`);
+  if (expect.deterministic !== undefined && report.deterministic !== expect.deterministic) out.push(`deterministic ${report.deterministic}: ${JSON.stringify(report.differ)}`);
+  return out;
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const report = await runPage(page);
+  console.log(JSON.stringify(report, null, 1));
+  if (expectPath) {
+    const problems = compare(report, JSON.parse(fs.readFileSync(expectPath, 'utf8')));
+    for (const x of problems) console.error('FAIL ' + x);
+    process.exit(problems.length ? 1 : 0);
+  }
+}
