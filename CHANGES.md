@@ -6,6 +6,7 @@ Egatari 1.0 is an Editor's Draft: `main` is the live draft and may change at any
 
 Changes on `main` after the snapshot; they will be in the next Working Draft.
 
+- §6.1 Placement (new): the registry is written as `<script data-egatari-registry>` and each part as its own `<script data-egatari-part="<name>@<version>">`, in dependency order, before the bundled player's script, so that a different player (§4.1) can find and run the parts without knowing a producer's layout. The escaping inside these elements is defined (`</script` → `<\/script`, `<!--` → `<\!--`, nothing else); `sha256` and `subset.sha256` cover the code before escaping (§6.2 updated), and registry publishing tools MUST reject parts that contain `<\/script`, `<\!--` or a carriage return. Files to WD 2026-11-30 may keep parts in one script (owner 2026-11-30, handoff #121).
 - LMS Binding (SCORM 1.2) §1, recommendation: packagers SHOULD name the ZIP file with ASCII letters, digits, `-`, `_` and `.` only; the title in `imsmanifest.xml` keeps any script (ILIAS refused Japanese file names; owner 2026-11-30, handoff #124).
 
 ## WD 2026-11-30
