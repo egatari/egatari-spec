@@ -1,7 +1,8 @@
 {
   "read": {
-    "error": "no-source"
+    "playOnly": true
   },
+  "edit": "none",
   "play": true,
   "miniPlayer": {
     "registry": {

@@ -19,7 +19,7 @@
 | `policy-reordered` | the same directives in reverse order | conforming (parsed comparison) |
 | `foreign-player` | `player` is `example-player 2.3.4` | reads and plays; a tier A edit keeps `player` and `generator`; a rebuild warns that the player changes |
 | `parts-2x` | — (a lesson with parts library 2.x parts: `m-bars`, `m-flow`, the libraries they require) | reads, conforms, plays; plays in the mini player |
-| `parts-2x-play-only` | the play-only copy of `parts-2x` | not editable (`no-source`); plays; plays in the mini player |
+| `parts-2x-play-only` | the play-only copy of `parts-2x` (§3.7) | read as a play-only file (`playOnly`); nothing to edit; plays; plays in the mini player |
 | `parts-two-versions` | — (`m-bars` 2.0.0 requires `base` 1.0.0, `m-balance` 2.0.2 requires `base` 1.3.0) | reads, conforms, plays; `index.components` and the registry hold both versions of `base`; plays in the mini player |
 
 The three `parts-*` files were written by Egatari Studio with the parts placement of §6.1 (`data-egatari-registry`, `data-egatari-part`); they are not derived. Their `expect.json` has a `miniPlayer` member: what `npm run test:player` (tools/mini-player/run.mjs) must see when the file plays with only §6.1 and §8.4, with no `DECK` and the bundled player's script removed: the registry's `defined` and `failed` in order, the parts' reports, each slide's largest step, and that rendering is a function of the position (Appendix A 1A).
