@@ -22,6 +22,7 @@ This is the only part of Egatari that lets a file connect to the network. It is 
 
 | Member | Meaning |
 |---|---|
+| `v` | the version of this extension: `1`. It names both this data shape and the protocol the player speaks to the room (every message carries the same `v`; see Versions below). |
 | `endpoint` | the only origin the player may connect to. MUST be `https:`; a player MAY accept a loopback `http:` origin (`127.0.0.1`, `localhost`) only in a development build, never in the player that producers embed in distributed files. |
 | `room`, `key` | the room (`r-` and 8 lowercase base32 characters) and a capability to join it. The player connects to `<endpoint>/ws?room=<room>` and sends the key in its first message, `{"v":1,"t":"join","key":…,"pid":…}` (`pid` the participant's random id), never in the address, so that neither appears in the logs of proxies and servers. A server closes the socket (4400) when the first message is not a join, and (4403) when the credentials are wrong or no join arrives within 10 seconds. Servers MAY also accept the earlier form with `key` and `pid` in the query string, for files made before this change, for as long as such files can still open a room. Anyone holding the file can join while the room is open (see §4). |
 | `sourceSha256` | written by the producer into an exported derivative only (play-only derivatives carry no index): the file's source hash, sent with questions so that they map onto this version of the file. A file's own settings MUST NOT carry it. |
@@ -31,6 +32,8 @@ This is the only part of Egatari that lets a file connect to the network. It is 
 In a play-only derivative (which has no index, spec §3.7) players read this object from the runtime block `deck-extensions` (`{"live": {...}}`, spec §3).
 
 Authoring: activities are set in the editor when exporting a play-only derivative "with a live room"; v1 defines no `narration.md` lines. The room must know the same `activities` (to label results and to reject votes for unknown activities or choices): in v1 the editor shows them for the teacher to give to the room's page together with `room`, so the editor itself still makes no request. The author's own file keeps `extensions.live` without `key` (the key is added to the exported derivative only).
+
+**Versions.** A file's `v` and the version of the Egatari format (spec §7.1) are separate: a 1.0 file may carry `v: 1` and a later file `v: 2`. What `v: 1` fixes is this document: the members of §1, the player behaviour of §2 and the join message above; the other messages, each carrying `"v":1`, are those of the reference protocol for version 1 ([egatari/live PROTOCOL.md](https://github.com/egatari/live/blob/main/PROTOCOL.md)), which a room service MAY extend only with messages and members that version-1 players ignore. A change that a version-1 player cannot ignore takes a new `v`. A player that does not implement a file's `v` MUST NOT connect, and plays the file as if it had no `live` extension. A room service that introduces a new `v` MUST keep serving version 1 to rooms created for version-1 files for as long as it creates such rooms, and a room serves the one `v` it was created for.
 
 ## 2. Player behaviour
 
