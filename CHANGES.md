@@ -8,6 +8,12 @@ Changes on `main` after the snapshot; they will be in the next Working Draft.
 
 - §6.1 Placement (new): the registry is written as `<script data-egatari-registry>` and each part as its own `<script data-egatari-part="<name>@<version>">`, in dependency order, before the bundled player's script, so that a different player (§4.1) can find and run the parts without knowing a producer's layout. The escaping inside these elements is defined (`</script` → `<\/script`, `<!--` → `<\!--`, nothing else); `sha256` and `subset.sha256` cover the code before escaping (§6.2 updated), and registry publishing tools MUST reject parts that contain `<\/script`, `<\!--` or a carriage return. Files to WD 2026-11-30 may keep parts in one script (owner 2026-11-30, handoff #121).
 - LMS Binding (SCORM 1.2) §1, recommendation: packagers SHOULD name the ZIP file with ASCII letters, digits, `-`, `_` and `.` only; the title in `imsmanifest.xml` keeps any script (ILIAS refused Japanese file names; owner 2026-11-30, handoff #124).
+- §3.6.1 `derivedFrom`: a document made from several documents lists them as an array (two or more, in order of first appearance, each `docId` once); one source stays an object, so existing files keep their bytes; readers MUST accept both; a re-save under a new `docId` names only the document it saved from. Joining itself is not part of 1.0 (schema and two index fixtures added; owner 2026-12-01, handoff #122).
+- §3.7: a play-only derivative keeps exactly the blobs the runtime layer references (narration audio, and the attachments offered to learners in `deck-attachments`), never an attachment not offered to learners (owner 2026-12-01, handoff #122).
+- §6.2 Renderer identity (new): `katex` and `abcjs` each name one library and `version` its release; no other program's output under these names; parts rely only on the output contract; new renderers come only with new names in a later version (owner 2026-12-01, handoff #122).
+- Extension `live`: `v` is the extension's own version, separate from the format's; what `v: 1` fixes; players do not connect for a `v` they do not implement; a service introducing a new `v` keeps serving version-1 rooms (owner 2026-12-01, handoff #122).
+- Appendix A 2 (public component registry) settled: Core documents use published releases only, releases are never deleted, names are first-come and never reused for a different part (owner 2026-12-01, handoff #122).
+- Fixtures: `fixtures/documents` rewritten by Egatari Studio v0.6.23; `expect.json` unchanged (handoff #122).
 
 ## WD 2026-11-30
 
