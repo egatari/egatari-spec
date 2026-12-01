@@ -7,7 +7,7 @@ Egatari 1.0 is an Editor's Draft: `main` is the live draft and may change at any
 Changes on `main` after the snapshot; they will be in the next Working Draft.
 
 - §8.5 *Emphasis marks*, clarification: `spot` dims the slide's content except the target; the slide's title, conclusion line and page number are not dimmed (a dark title band dimmed to the background colour left white text unreadable; handoff #128).
-- §7.3 *Rights*, several sources (new): a document made from several (e.g. files appended one after another) gets a new `docId` and `derivedFrom` listing the sources in order; it is not made when the licenses differ; `copyright` and `attribution` join each source's distinct values with `"; "`, `creators` is the union, `edits` keep every source's entries, `title` and `license` are the first source's (owner 2026-12-01, handoff #132).
+- §7.3 *Rights*, several sources (new): a document made from several (e.g. files appended one after another) gets a new `docId` and `derivedFrom` listing the sources in order; it is not made when the licenses differ; `copyright` and `attribution` join each source's distinct values with `"; "`, `creators` is the union, `edits` keep every source's entries, `title` is that of the document the producer started from (in an editor the open one, also when the others are inserted before it), `license` the common one (owner 2026-12-01, handoff #132).
 
 ## WD 2026-12-01
 
