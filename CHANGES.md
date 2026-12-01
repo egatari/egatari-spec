@@ -2,6 +2,12 @@
 
 Egatari 1.0 is an Editor's Draft: `main` is the live draft and may change at any time. Dated snapshots are tagged `wd-YYYY-MM-DD` (Working Draft); a second snapshot on the same day adds a letter (`wd-YYYY-MM-DDb`). Implementations say which snapshot they follow (for example, "Egatari Studio 0.4.6 follows Egatari 1.0 WD 2026-10-24"). Nothing is stable before 1.0 is frozen; snapshots exist so that implementations and files can name the draft they were built against.
 
+## Since WD 2026-12-01
+
+Changes on `main` after the snapshot; they will be in the next Working Draft.
+
+- §8.5 *Emphasis marks*, clarification: `spot` dims the slide's content except the target; the slide's title, conclusion line and page number are not dimmed (a dark title band dimmed to the background colour left white text unreadable; handoff #128).
+
 ## WD 2026-12-01
 
 - §6.1 Placement (new): the registry is written as `<script data-egatari-registry>` and each part as its own `<script data-egatari-part="<name>@<version>">`, in dependency order, before the bundled player's script, so that a different player (§4.1) can find and run the parts without knowing a producer's layout. The escaping inside these elements is defined (`</script` → `<\/script`, `<!--` → `<\!--`, nothing else); `sha256` and `subset.sha256` cover the code before escaping (§6.2 updated), and registry publishing tools MUST reject parts that contain `<\/script`, `<\!--` or a carriage return. Files to WD 2026-11-30 may keep parts in one script (owner 2026-11-30, handoff #121).
