@@ -4,7 +4,7 @@
 |---|---|---|
 | `index/valid/`, `index/invalid/` | index JSON documents; every `invalid/` file must be rejected by the schemas | present |
 | `input-hash/` | `narration.md` and `expected.json` with the canonical string and `inputHash` per step (§5.4) | present |
-| `documents/` | 30 complete `.ega.html` files, each with `<name>.expect.json` describing what a conforming reader must do | **1.0 shape**: written by Egatari Studio v0.6.0-rc.1 (commit f112bb4, player `egatari-player` 1.0.0; `documents/SOURCE.json`), from the release candidate, before v0.6.0. Two exceptions: `legacy-heading-keys` is kept from Studio v0.3.1 on purpose (no `player`, heading-text keys: the pre-1.0 draft case, which the current writer no longer produces), and `idless-source` is its 1.0 counterpart (a source written without slide ids; ids are assigned at export and the keys are slide ids) |
+| `documents/` | 30 complete `.ega.html` files, each with `<name>.expect.json` describing what a conforming reader must do | **1.0 shape**: written by Egatari Studio v0.6.23 (commit 1a7abc39, player `egatari-player` 1.13.0; `documents/SOURCE.json`); rewritten again from the release that goes with the frozen 1.0 (handoff #122 1-3). Two exceptions: `legacy-heading-keys` is kept from Studio v0.3.1 on purpose (no `player`, heading-text keys: the pre-1.0 draft case, which the current writer no longer produces), and `idless-source` is its 1.0 counterpart (a source written without slide ids; ids are assigned at export and the keys are slide ids) |
 
 ## 1.0-shape document fixtures (`documents-1.0/`)
 

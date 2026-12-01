@@ -1,8 +1,8 @@
 {
-  "generator": "egatari-studio v0.4.8 (package.json at tag v0.6.0-rc.1; player egatari-player 1.0.0)",
+  "generator": "egatari-studio 0.6.23 (player egatari-player 1.13.0)",
   "repository": "https://github.com/egatari/egatari-studio",
-  "tag": "v0.6.0-rc.1",
-  "commit": "f112bb4c1e1e71a317857610f9d35916c20b7ca7",
+  "tag": "v0.6.23",
+  "commit": "1a7abc399caf0c70a74808e47d4a337abe7c96e5",
   "command": "node tools/portable-fixtures.mjs <dir>",
   "note": "legacy-heading-keys.* is kept from Studio v0.3.1 (e131d041) on purpose: the current writer no longer produces it"
 }
