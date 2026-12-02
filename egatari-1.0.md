@@ -877,7 +877,7 @@ Trials with six chat models (2026-10-24) found that models write valid Egatari T
 | **Player — Core / Extended** | conforms to Egatari Player 1.0 (Player P9); resolves `egatari:` audio; Extended players run embedded component code |
 | **Editor** | safe import (§11), tier A at least, §7, preserves unknown members and `docId` |
 | **Producer** | writes conforming documents; §3.3 exclusions; §5 audio rules |
-| **LMS Binding** | packages a document for a learning platform per a binding document (SCORM 1.2 in 1.0) |
+| **LMS Binding** | packages a document for a learning platform per a binding document (SCORM 1.2 in 1.0; bindings for xAPI and cmi5 are not defined and may be added later) |
 | **Host** | a platform that accepts and plays Egatari files: §10.1 |
 
 Conformance is tested with the fixtures in [`fixtures/`](fixtures/).

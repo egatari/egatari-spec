@@ -4,6 +4,8 @@
 
 SCORM 1.2 is the only packaging format that Moodle core tracks without plugins, and it is also supported by most other LMSs. This binding packages one Egatari file as a single-SCO SCORM 1.2 package and maps the player's tracking events to the SCORM 1.2 run-time API.
 
+*This note is informative.* xAPI (IEEE 9274.1.1-2023) and cmi5 are not bound in 1.0: they need a learning record store, which few LMSs provide (Moodle core does not), and xAPI alone does not say how content learns its endpoint and credentials. A later binding would most likely target cmi5, whose launch passes a one-time token, and would map the tracking events of Player P6 to cmi5 verbs with activity IDs built from the `docId`, slide ids and question ids.
+
 ## 1. Package
 
 A ZIP file containing, at its root:
