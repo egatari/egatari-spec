@@ -13,7 +13,7 @@ Annotations are learner data: they never enter the file (format §9.1B).
 
 ## Highlight record (as Egatari Viewer stores it)
 
-Egatari Viewer keeps highlights on the learner's device, one record per file, keyed by `docId`. Other applications that want to agree with it can use the same shape.
+Egatari Viewer keeps highlights on the learner's device, one record per file, keyed by `docId` and `lang` (a translation keeps the `docId`, §3.1, and a quote does not re-attach in another language). Other applications that want to agree with it can use the same shape.
 
 ```json
 {

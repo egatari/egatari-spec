@@ -96,7 +96,7 @@ Structure: one `<section id="egatari-readable">` containing, per slide, `<articl
 | `contracts` | MUST | `{source}` integer version of the authoring syntax (§7.1, §8) |
 | `player` | MUST | `{name, version, title?}` of the bundled player (§4.1); `title` is the name to show people (e.g. "Egatari Player"), `name` a stable identifier |
 | `generator` | MUST | `{name, version, title?}` of the producing software (informative; may differ from the player); `title` as for `player` |
-| `docId` | MUST | a UUID identifying the document across edits; editors MUST preserve it |
+| `docId` | MUST | a UUID identifying the document across edits; editors MUST preserve it. A translation made by copying the authoring folder keeps the `docId`, so documents with the same `docId` and a different `lang` (`deck-meta`) are translations of one another; readers MAY offer to switch between them, and applications that keep a learner's records by `docId` SHOULD also key them by `lang` |
 | `entry` | see below | archive path of the slide source (normally `deck.html`). A document has slides, an article (§9C), or both: at least one of `entry` and `article` MUST be present |
 | `sourceSha256` | MUST | hash of the source set the runtime layer was built from (§3.4) |
 | `files` | MUST | archive path → blob id |

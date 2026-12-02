@@ -6,6 +6,7 @@ Egatari 1.0 is an Editor's Draft: `main` is the live draft and may change at any
 
 Changes on `main` after the snapshot; they will be in the next Working Draft.
 
+- §3.1 `docId` (owner, 2026-12-02): a translation made by copying the authoring folder keeps the `docId`; documents with the same `docId` and a different `lang` are translations of one another, and readers MAY offer to switch between them. Applications that keep a learner's records by `docId` SHOULD also key them by `lang` (annotations note updated). From Egatari Viewer: a button to open the other language when that file is among the recent files (handoff #134).
 - §8.5 *Emphasis marks*, clarification: `spot` dims the slide's content except the target; the slide's title, conclusion line and page number are not dimmed (a dark title band dimmed to the background colour left white text unreadable; handoff #128).
 - §7.3 *Rights*, several sources (new): a document made from several (e.g. files appended one after another) gets a new `docId` and `derivedFrom` listing the sources in order; it is not made when the licenses differ; `copyright` and `attribution` join each source's distinct values with `"; "`, `creators` is the union, `edits` keep every source's entries, `title` is that of the document the producer started from (in an editor the open one, also when the others are inserted before it), `license` the common one (owner 2026-12-01, handoff #132).
 
