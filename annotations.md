@@ -18,6 +18,7 @@ Egatari Viewer keeps highlights on the learner's device, one record per file, ke
 ```json
 {
   "docId": "…",
+  "lang": "ja",
   "madeOn": {"sourceSha256": "…", "fileSha256": "…"},
   "highlights": [
     {
@@ -34,6 +35,7 @@ Egatari Viewer keeps highlights on the learner's device, one record per file, ke
 }
 ```
 
+- `lang` (2026-12-02) is `deck-meta.lang` of the file the highlights were made on. A record without it (made before this field) belongs to whichever language of the document the application opens first. An application that reads a record from a file the learner chooses (for example an exported copy) SHOULD NOT attach it to a file whose `lang` differs: it tells the learner which language the record was made on.
 - `madeOn` names the version the highlights were made on. `sourceSha256` is copied from `deck-meta` when the file is portable; a play-only file has none (format §3.7), so `fileSha256` (SHA-256 of the file's bytes, as for signatures) is always recorded as well. A change in either only tells the application that the file was revised; it does not invalidate the highlights.
 - `color` is one of `"y"`, `"p"`, `"b"` (yellow, pink, blue). The colour values are the application's; names a learner gives to colours belong to the application's preferences, not to the record.
 - `target` names either an article section or a slide. `target.section` is the `data-section-id` of the article section (format §9C.6), or `""` for text outside any section (before the first level-2 heading, the reference list). `target.slide` (2026-11-25) is the slide key (format §8.1) for text on a slide; the quote is taken from the slide's rendered text with every step shown. A target has exactly one of `section` and `slide`. `quote` follows the W3C Web Annotation `TextQuoteSelector`: `exact` is the selected text, `prefix` and `suffix` at most 32 characters each, all taken from the rendered text content.
