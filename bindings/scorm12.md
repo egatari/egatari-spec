@@ -88,7 +88,7 @@ Steps are numbered by zero-based **ordinal** in timeline order (Egatari 1.0 §5.
 - `seen` holds the steps visited in any way; `stage` and `text` (optional, written by players that implement Player P6 `via`) hold the steps played on a stage and read in a text pane, so that `metadata.completion.played` survives a resume. `seen` is their union when both are present. Readers that do not know `stage` and `text` ignore them.
 - Bit *j* of each bitset corresponds to ordinal *j*: byte ⌊*j*/8⌋, bit *j* mod 8, least significant bit first; the bitset has ⌈*n*/8⌉ bytes, unused high bits are 0; base64url without padding.
 - On resume (`entry` is `resume`), if `v`, `n` and `h` all match the current file, the player restores the visited steps and the position. Otherwise the file changed: it ignores both and starts at the beginning.
-- A packager MUST refuse a file whose suspend data, with all three bitsets, could exceed 4096 characters (more than about 8,000 steps). Players never drop `stage` or `text` to save space.
+- A packager MUST refuse a file whose suspend data, with all three bitsets, could exceed 4096 characters (more than about 8,000 steps). Players never drop `stage` or `text` to save space; when the suspend data with `qa` and `qc` (§2.1) would exceed 4096 characters, the player writes it without both, so the questions answered before are not restored on resume.
 
 ## 3. Completion
 
@@ -137,13 +137,15 @@ A teacher who offers one lesson in several languages can register a single activ
 | `LMSSetValue("cmi.core.session_time")` | ignored; the launcher writes the time since its own `LMSInitialize` before each commit and at finish |
 | `LMSSetValue("cmi.core.lesson_status", "incomplete")` after `completed` | ignored (§3: never set back) |
 | `LMSSetValue("cmi.core.exit")` | forwarded, except that the launcher writes `""` once the status is `completed` |
-| anything else (`lesson_status`, `score.*`, `lesson_mode`, …, `LMSCommit`, `LMSGetLastError`, …) | forwarded unchanged |
+| `LMSGetLastError`, `LMSGetErrorString`, `LMSGetDiagnostic` after a call the launcher answered itself | `"0"` (no error) and the matching string |
+| anything else (`lesson_status`, `score.*`, `lesson_mode`, …, `LMSCommit`, …) | forwarded unchanged |
 
+- *Informative.* Because the launcher answers `cmi.core.entry` from its own record, a language opened again after the activity was completed resumes where it was left (§4 case 5), whereas a single-file package starts again from the beginning after completion (the LMS then reports an `entry` other than `resume`).
 - *Informative.* The score is that of the language that sent it last. Scores are the share of questions answered correctly, and no pass or fail is sent (§2.1), so this does not change grading.
 
 ### 5.3 Combined location and suspend data
 
 - `cmi.core.lesson_location` is `<tag>` followed by the current language's location, e.g. `en#42`.
 - `cmi.suspend_data` is the ASCII JSON `{"m":1,"l":"<tag>","d":{"<tag>":{"loc":"#<ordinal>","s":<suspend data of §2.2>}, …}}`, where `l` is the language last opened and each `s` is the object the player wrote for that language, kept as written. A language not yet opened has no member.
-- The packager bounds the size by the sum over the files of the largest suspend data of §2.2 for that file (all three bitsets) plus the members above.
+- The packager bounds the size by the sum over the files of the largest suspend data of §2.2 for that file (all three bitsets) plus the members above. As in §2.2, `qa` and `qc` are not counted: when the combined value would exceed 4096 characters, the launcher removes `qa` and `qc` from the other languages' `s` first, then from the current language's.
 - A launcher that reads suspend data without `"m":1` (e.g. one written by a single-language package) ignores it and starts as on first opening.
