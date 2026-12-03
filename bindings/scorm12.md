@@ -8,6 +8,8 @@ SCORM 1.2 is the only packaging format that Moodle core tracks without plugins, 
 
 ## 1. Package
 
+A package MAY instead hold several translations of one document as described in §5; the rules of this section then apply to each translation file, and `index.html` is the launcher of §5.
+
 A ZIP file containing, at its root:
 
 | Path | Content |
@@ -100,3 +102,48 @@ An LMS Binding (SCORM 1.2) packager MUST produce packages as in §1. A player cl
 2. **Completion:** visit every step in order; status becomes `completed`.
 3. **Review after completion:** reopen a completed attempt; status stays `completed` and nothing is overwritten.
 4. **Changed file:** replace the package with a reordered file of the same length; resume data is ignored (`h` differs).
+5. **Several languages (§5):** open the package, choose the first language and visit some steps; switch to the second and complete it; status is `completed`. Close and reopen: the second language opens at once; switch back to the first: it resumes at its last position with its visited set restored.
+
+## 5. Several languages in one package
+
+A teacher who offers one lesson in several languages can register a single activity: the learner chooses a language when opening it, may switch at any time, and the activity is completed when the lesson is completed in any one language. The Egatari files are not changed; a **launcher** written by the packager chooses the file and mediates the SCORM API.
+
+### 5.1 Package
+
+| Path | Content |
+|---|---|
+| `imsmanifest.xml` | as in §1, with one `<file>` per path below |
+| `index.html` | the launcher (§5.2); the SCO's `href` |
+| `lang/<tag>.html` | one Egatari file per language, **byte-for-byte unchanged**; `<tag>` is its `deck-meta.lang` in lower case |
+
+- The packager takes the files in the order the author gives them; that order is the order of the language buttons.
+- A packager MUST refuse: fewer than two files (package one file as in §1); two files whose `deck-meta.lang` is the same, compared ASCII case-insensitively; a file whose `deck-meta.tracking` does not contain `"scorm12"`; files whose combined suspend data (§5.3) could exceed 4096 characters.
+- Translations of one document share a `docId` (Egatari 1.0 §3.1). When every file has the same `docId`, the manifest identifier is `egatari-{docId}`. Otherwise the packager SHOULD tell the author that the files are not translations of one document, and uses a fresh UUID.
+- The title in the manifest is the files' `deck-meta.title` values in order, distinct values joined with `" / "`.
+
+### 5.2 Launcher
+
+- On load, the launcher finds the LMS `API` as in §2, calls `LMSInitialize("")` once, and reads the values listed in §2.1 (load).
+- If the stored suspend data (§5.3) names a language that is in the package, the launcher opens that file at once. Otherwise it shows one button per language, each labelled with the language's own name (e.g. 日本語, English), and opens the file chosen. Without an LMS `API` it still offers the choice and plays the file without tracking.
+- It opens the file in an `<iframe>` of the same origin that fills the window, and keeps a narrow bar with one button per other language, labelled in that language ("View in English", 「日本語で見る」). Choosing one replaces the frame's file; the learner's place in each language is kept.
+- The launcher defines on its own `window` an object `API` with the SCORM 1.2 functions, which the player in the frame finds first (one level up, §2). It answers as below and forwards to the LMS `API`:
+
+| Call from the player | Launcher |
+|---|---|
+| `LMSInitialize`, `LMSFinish` | returns `"true"`; not forwarded. The launcher finishes once, on its own `pagehide`, as in §2.1 |
+| `LMSGetValue("cmi.core.lesson_location")`, `("cmi.suspend_data")` | this language's stored value (§5.3), or `""` |
+| `LMSGetValue("cmi.core.entry")` | `resume` when this language has stored data, otherwise `ab-initio` |
+| `LMSSetValue` of those two | stores them for this language and writes the combined values (§5.3) to the LMS |
+| `LMSSetValue("cmi.core.session_time")` | ignored; the launcher writes the time since its own `LMSInitialize` before each commit and at finish |
+| `LMSSetValue("cmi.core.lesson_status", "incomplete")` after `completed` | ignored (§3: never set back) |
+| `LMSSetValue("cmi.core.exit")` | forwarded, except that the launcher writes `""` once the status is `completed` |
+| anything else (`lesson_status`, `score.*`, `lesson_mode`, …, `LMSCommit`, `LMSGetLastError`, …) | forwarded unchanged |
+
+- *Informative.* The score is that of the language that sent it last. Scores are the share of questions answered correctly, and no pass or fail is sent (§2.1), so this does not change grading.
+
+### 5.3 Combined location and suspend data
+
+- `cmi.core.lesson_location` is `<tag>` followed by the current language's location, e.g. `en#42`.
+- `cmi.suspend_data` is the ASCII JSON `{"m":1,"l":"<tag>","d":{"<tag>":{"loc":"#<ordinal>","s":<suspend data of §2.2>}, …}}`, where `l` is the language last opened and each `s` is the object the player wrote for that language, kept as written. A language not yet opened has no member.
+- The packager bounds the size by the sum over the files of the largest suspend data of §2.2 for that file (all three bitsets) plus the members above.
+- A launcher that reads suspend data without `"m":1` (e.g. one written by a single-language package) ignores it and starts as on first opening.
