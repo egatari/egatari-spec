@@ -40,7 +40,7 @@ Characters for the narration's speakers. A file declares its characters once. Pl
 
 - `colour`: a theme colour role (e.g. `term`, `emph`), used for the frame of the character's lines and for a drawn look.
 - **Drawn look** `{"kind": "face", "style": "round" | "square" | "drop"}`: players and components draw a simple face (eyes, mouth, brows) for every state below, in the theme's colours.
-- **Layered look** `{"kind": "layers", "size": [w, h], "layers": [<layer>, …]}`, drawn in order (first at the back). A layer is `{"part": "base" | "eyes" | "mouth" | "brows" | "other", "images": {"<state>": "<data URI>", …}}`; each image `image/png` or `image/webp`, at most 200 KB decoded, of size `size` (at most 1024 px on each side). The images of all characters together are at most 8 MB decoded; producers SHOULD warn above 2 MB. States by part:
+- **Layered look** `{"kind": "layers", "size": [w, h], "layers": [<layer>, …]}`, drawn in order (first at the back). A layer is `{"part": "base" | "eyes" | "mouth" | "brows" | "other", "images": {"<state>": "<image>", …}}`. An image is a file of the document, not data inside the index (which would make the index too large and carry each image twice): in the index, `<image>` is its archive path (core §3.3), RECOMMENDED under `cast/<character id>/`; in `deck-extensions`, it is `egatari:<blobId>` or, in a build that is not portable, a `data:` URI, as `src` in `deck-audio` (core §4). Each image is `image/png` or `image/webp`, at most 200,000 bytes, of size `size` (at most 1024 px on each side). The images of all characters together are at most 8,000,000 bytes; producers SHOULD warn above 2,000,000. States by part:
   - `eyes`: `open` (required), `closed`, optional in-between `half`; a blink plays open → half → closed → half → open.
   - `mouth`: `closed` (required), `open`; optional `a`, `i`, `u`, `e`, `o` (vowel mouths, reserved, §2.3).
   - `base`, `brows`, `other`: `default`.
@@ -95,11 +95,11 @@ The component context gains an optional member `cast` (`{id: {name, colour, look
 
 ## 3. Authoring source
 
-`egatari.json` `extensions.cast` (core §3.3) of the same shape without `faces` and `timing`, with image paths in the working folder (`"cast/bob/eyes-open.png"`) instead of `data:` URIs; producers embed them at export after stripping metadata (core §3.3) and write `faces` from the narration and `timing` from the audio. Narration: `Expert:` / `Novice:` as today, and `{face:…}`.
+`egatari.json` `extensions.cast` (core §3.3) of the same shape without `faces` and `timing`, with image paths in the working folder (`"cast/bob/eyes-open.png"`), which are also their archive paths; producers add them to the file at export after stripping metadata (core §3.3) and write `faces` from the narration and `timing` from the audio. Narration: `Expert:` / `Novice:` as today, and `{face:…}`.
 
 ## 4. Play-only derivatives
 
-Copied into `deck-extensions` (core §3.7, §4). Nothing is withheld.
+Copied into `deck-extensions` (core §3.7, §4), with images as `egatari:<blobId>`; a play-only derivative keeps the image blobs so referenced (core §3.7). Nothing is withheld.
 
 ## 5. Network
 
