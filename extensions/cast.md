@@ -65,8 +65,9 @@ A producer that writes audio for a step writes its timing, computed from that au
 ```
 
 - `turns`: one interval per turn of the step, in order, in seconds of the step's audio (as `cues`, core §5.3). The producer knows them when it joins the turns (core §5.1). For recorded or imported audio of one turn, the whole step is one interval; with several turns, `turns` is omitted unless they were placed by the user or measured.
-- `mouth`: the intervals in which the voice is loud enough to show an open mouth (informative: RMS in 20 ms windows above a threshold relative to the −20 LUFS target, open intervals at least 0.06 s, closed gaps at least 0.04 s). Times rounded to 0.01 s.
+- `mouth`: the intervals in which the voice is loud enough to show an open mouth (informative: RMS in 20 ms windows above a threshold, e.g. 15 dB below the −20 LUFS target for normalized speech (−35 dBFS), or relative to the step's own speech level for recorded or imported audio that was not normalized; open intervals at least 0.06 s, closed gaps at least 0.04 s). Times rounded to 0.01 s.
 - `audio` binds the timing to the audio it was computed from: a player uses the timing only when it equals the `sha256` of the step's current audio, and otherwise behaves as without timing. Editors recompute timing whenever they replace a step's audio.
+- **Edits.** Changing a step's narration or audio stays a tier A edit (core §7.2): the editor rewrites that step's entries of `faces` and `timing`, in the index and in `deck-extensions` (affected entries of the runtime JSON blocks), without rebuilding. Changing `form`, `roles`, `side` or the characters changes the layout and is a tier B edit.
 - *Reserved for a later version:* vowel intervals `[[start, end, "a"|"i"|"u"|"e"|"o"], …]` selecting the vowel mouths, from speech synthesis that reports mora timing (e.g. VOICEVOX) or from alignment. v1 players ignore vowel mouths.
 
 ### 2.4 Layout (producers)
