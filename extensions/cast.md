@@ -115,7 +115,7 @@ Same rendering and timing as without the extension, the reserved space empty; `{
 
 ## 8. Security and privacy
 
-Images are raster only, decoded as images; limits as above. Players SHOULD show each character's `credit` and `license` with the file's credits ("About this lesson"). Producers SHOULD warn when a `layers` character has no `credit`. Character material whose terms forbid redistribution must not be embedded (informative: many yukkuri and standing-character materials forbid redistribution, including giving the material to others).
+Images are raster only, decoded as images; limits as above. `egatari:<blobId>` carries no media type (a play-only derivative has no index): players take the type from the bytes and accept only a PNG signature (`89 50 4E 47 0D 0A 1A 0A`) or a WebP one (`RIFF`, four bytes, `WEBP`), never SVG or any other format; producers check the same when they add an image. Players SHOULD show each character's `credit` and `license` with the file's credits ("About this lesson"). Producers SHOULD warn when a `layers` character has no `credit`. Character material whose terms forbid redistribution must not be embedded (informative: many yukkuri and standing-character materials forbid redistribution, including giving the material to others).
 
 ## 9. Tests
 
