@@ -1,0 +1,126 @@
+# Egatari extension `cast` — Draft v1
+
+**Status:** draft, 2026-12-04. Registered in [../extensions.md](../extensions.md). Owner: Egatari editors.
+
+## 1. Purpose
+
+Characters for the narration's speakers. A file declares its characters once. Players show the speaking character beside the slide while the narration plays, with its mouth moving with the voice, its eyes blinking and its expression following the narration; components show the same characters inside a slide (e.g. a conversation part). Consumers: producers (layout, checks, mouth timing, speech synthesis), players (characters, lines, credits), components through the context (§8.4).
+
+## 2. Data
+
+```json
+"cast": {
+  "v": 1,
+  "form": "face" | "band",
+  "characters": { "<id>": <character> },
+  "roles": {"expert": "<id>", "novice": "<id>"?},
+  "side": {"expert": "right", "novice": "left"}?,
+  "faces": { "<stepKey>": [[turn, bound, "<expression>"], …] }?,
+  "timing": { "<stepKey>": <timing> }?
+}
+```
+
+- `form`: `face` (a head at a bottom corner of the slide) or `band` (a band along the bottom holding the heads and the current line). Without `form`, characters are declared for components only and the layout is unchanged.
+- `roles`: the character of each narration role (core §1.3: single-speaker files use `expert` only). `side`: defaults `expert` right, `novice` left.
+- `faces`: where the narration's expressions (§2.5) stand, written by the producer from the `{face}` constructs of each step: `turn` the index of the turn in the step, `bound` the index in the step's `bounds` of the boundary before it in that turn, or `null` when it stands before any boundary of the turn. In source order.
+- `timing`: §2.3. Steps are addressed by step key (`<slide id>:<step>`), as in `index.audio`.
+- At most 8 characters; ids `^[a-z][a-z0-9-]{0,31}$`.
+
+### 2.1 Character
+
+```json
+{
+  "name": "<name>" | {"<lang>": "<name>", …},
+  "colour": "<theme colour role>",
+  "look": <drawn> | <layered>,
+  "motion": {"blink": {"every": 4, "spread": 0.5, "for": 0.15}?, "sway": {"x": 2, "y": 3, "period": 3.5}?}?,
+  "credit": "<credit line>"?, "license": "<SPDX id or URL>"?
+}
+```
+
+- `colour`: a theme colour role (e.g. `term`, `emph`), used for the frame of the character's lines and for a drawn look.
+- **Drawn look** `{"kind": "face", "style": "round" | "square" | "drop"}`: players and components draw a simple face (eyes, mouth, brows) for every state below, in the theme's colours.
+- **Layered look** `{"kind": "layers", "size": [w, h], "layers": [<layer>, …]}`, drawn in order (first at the back). A layer is `{"part": "base" | "eyes" | "mouth" | "brows" | "other", "images": {"<state>": "<data URI>", …}}`; each image `image/png` or `image/webp`, at most 200 KB decoded, of size `size` (at most 1024 px on each side). The images of all characters together are at most 8 MB decoded; producers SHOULD warn above 2 MB. States by part:
+  - `eyes`: `open` (required), `closed`, optional in-between `half`; a blink plays open → half → closed → half → open.
+  - `mouth`: `closed` (required), `open`; optional `a`, `i`, `u`, `e`, `o` (vowel mouths, reserved, §2.3).
+  - `base`, `brows`, `other`: `default`.
+  - Any state may have expression variants `<state>@<expression>` (e.g. `open@happy`, `default@angry`); a missing variant falls back to the plain state.
+- **Expressions** (closed set): `neutral`, `happy`, `sad`, `angry`, `surprised`, `fear`, `relaxed` — VRM 1.0's emotion presets plus `fear`, which most speech engines also offer.
+- **Motion** is a function of time, so that rendering stays a function of *(i, k, t)* (core §1): no unseeded randomness, no wall clock. `blink.every` seconds on average (default 4), intervals within `every × (1 ± spread)`, eyes closed for `for` seconds; the sequence of intervals is drawn from a pseudo-random generator seeded by the character id, so that characters do not blink in step and every player and every video export blinks the same way. *(The generator and the time origin — the start of the step or of the slide — to be fixed with the reference implementation.)* `sway`: a slow sine movement of the head (px, seconds); default none for `layers`, small for `face`.
+- Under `prefers-reduced-motion` the characters are still images: eyes open, mouth closed, no sway (Player P3).
+
+### 2.2 Speaking and lines
+
+- **Who is speaking.** During a turn's interval (§2.3 `turns`), that turn's role's character is fully opaque and the other characters are shown at reduced opacity. Without `turns` for the step, the character of the step's first turn is highlighted.
+- **Mouth.** The speaking character's mouth is `open` within the intervals of §2.3 `mouth` and `closed` otherwise. Without `mouth` for the step, the mouth alternates at a fixed rhythm (8 changes per second, from the start of the turn) within the turn's interval; without either, it does not move. When the narration is read by the device (core §5.6), a player MAY move the mouth at the fixed rhythm while the device speaks a turn; this is outside the timeline and never in video.
+- **Lines** are the captions (Player P4). With `form: band` they appear inside the band, beside the speaking character, framed in that character's `colour`; otherwise as ordinary captions, kept between the heads, with the speaker's name first.
+- Characters are decorative for assistive technology (hidden from it); the speaker's name is in the captions and the readable layer already labels roles.
+
+### 2.3 Timing (producers)
+
+A producer that writes audio for a step writes its timing, computed from that audio:
+
+```json
+"<stepKey>": {"audio": "<sha256 of the audio blob>", "turns": [[start, end], …]?, "mouth": [[start, end], …]?}
+```
+
+- `turns`: one interval per turn of the step, in order, in seconds of the step's audio (as `cues`, core §5.3). The producer knows them when it joins the turns (core §5.1). For recorded or imported audio of one turn, the whole step is one interval; with several turns, `turns` is omitted unless they were placed by the user or measured.
+- `mouth`: the intervals in which the voice is loud enough to show an open mouth (informative: RMS in 20 ms windows above a threshold relative to the −20 LUFS target, open intervals at least 0.06 s, closed gaps at least 0.04 s). Times rounded to 0.01 s.
+- `audio` binds the timing to the audio it was computed from: a player uses the timing only when it equals the `sha256` of the step's current audio, and otherwise behaves as without timing. Editors recompute timing whenever they replace a step's audio.
+- *Reserved for a later version:* vowel intervals `[[start, end, "a"|"i"|"u"|"e"|"o"], …]` selecting the vowel mouths, from speech synthesis that reports mora timing (e.g. VOICEVOX) or from alignment. v1 players ignore vowel mouths.
+
+### 2.4 Layout (producers)
+
+- `face`: each head (theme metric `--cast-head`, default 132 px of the 1280×720 slide) sits at a bottom corner, on the side of its role. The conclusion line ends short by the head's width on each side with a character. Slides without a conclusion line (`cover`, `sec`, `noconcl`) keep the head at the same corner; producers' quality checks report body content inside the head's square. On vertical slides (`layout-tate`), the heading column and the conclusion column end short by the head's height at the bottom. The body is otherwise unchanged.
+- `band`: a band of theme metric `--cast-band` (default 112 px) along the bottom; the body and the conclusion line sit above it, and the page number moves above it. Quality checks measure the body in the remaining area as usual.
+- The layout is written into the slides at build; a player that ignores `cast` shows the same slides with the space empty.
+
+### 2.5 Expressions in the narration (core §8.2)
+
+`{face:<expression>}` inside a turn, with an expression of §2.1. Like `{note}`, it is not a boundary: it is removed from the display text, captions, `ttsParts` and `inputHash` (core §5.4), so adding or changing expressions never makes audio stale. The expression changes at the start of the turn when it stands before any boundary, otherwise at the time of the boundary before it; it lasts to the next `{face}` or to the end of the turn, then returns to `neutral`. Readers that do not implement `cast` drop it.
+
+**Speech synthesis.** By default, expressions do not reach the speech engine. A producer MAY pass them when the authoring folder's voice configuration asks for it, through a mapping kept there, never in the file (informative: Irodori-TTS emoji 😊 happy, 😭 sad, 😠 angry, 😲 surprised, 😰 fear, 😌 relaxed; Fish Audio `[happy]`; VOICEVOX and Style-Bert-VITS2 a style per character; Azure `mstts:express-as`; Gemini the turn's `style`). It then records this in `recipe.processing` (e.g. `face=<mapping id>`), and treats a step whose expressions changed since the audio was made as needing new audio, by its own record of the expressions used. *(Informative: with the same mapping for every engine, the change of voice can sound unnatural; lessons usually do not need it.)*
+
+### 2.6 Viewer control
+
+Players MUST let the viewer show or hide the characters and, separately, the lines (the captions control) at any time, and SHOULD remember both per file. Initial state: `face` — characters on, lines off; `band` — both on. Embedding hosts read and set the choice as the preference `characters` (`true` or `false`, Player P5).
+
+### 2.7 Modes
+
+Talk, lecture and video modes show characters. Video export MAY offer to leave them out (the reserved space stays empty). The presenter's notes keep speaker labels. The book face and print show neither characters nor lines; the space reserved at build stays blank.
+
+### 2.8 Components (core §8.4)
+
+The component context gains an optional member `cast` (`{id: {name, colour, look}}`, names resolved), present when the player implements this extension. Components refer to characters by id; without `cast` they show names only.
+
+## 3. Authoring source
+
+`egatari.json` `extensions.cast` (core §3.3) of the same shape without `faces` and `timing`, with image paths in the working folder (`"cast/bob/eyes-open.png"`) instead of `data:` URIs; producers embed them at export after stripping metadata (core §3.3) and write `faces` from the narration and `timing` from the audio. Narration: `Expert:` / `Novice:` as today, and `{face:…}`.
+
+## 4. Play-only derivatives
+
+Copied into `deck-extensions` (core §3.7, §4). Nothing is withheld.
+
+## 5. Network
+
+None.
+
+## 6. Data leaving the device
+
+None.
+
+## 7. When ignored
+
+Same rendering and timing as without the extension, the reserved space empty; `{face:…}` dropped; components show names only.
+
+## 8. Security and privacy
+
+Images are raster only, decoded as images; limits as above. Players SHOULD show each character's `credit` and `license` with the file's credits ("About this lesson"). Producers SHOULD warn when a `layers` character has no `credit`. Character material whose terms forbid redistribution must not be embedded (informative: many yukkuri and standing-character materials forbid redistribution, including giving the material to others).
+
+## 9. Tests
+
+Valid and invalid data; a file with and without `cast` rendered identically by an ignoring player apart from the reserved space; the same frame for the same *(i, k, t)* (blink, sway, mouth) in two players and in video; the mouth opens only within `mouth` intervals of the speaking role's turn; timing whose `audio` does not match is ignored; adding `{face}` leaves `inputHash` unchanged; the expression changes at the turn start or the preceding boundary; viewer choices persist; nothing in print; quality check reports body content in the head's square.
+
+## 10. Changes
+
+- 2026-12-04: draft v1 registered (owner 2026-12-04, handoff #142).

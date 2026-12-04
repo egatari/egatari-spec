@@ -6,6 +6,7 @@ Extensions carry platform-specific information without changing Egatari (spec §
 |---|---|---|---|---|
 | `tutor` | draft | Egatari editors | comprehension checkpoints, AI answer scope, branch files generated in answer to questions | [extensions/tutor.md](extensions/tutor.md) |
 | `live` | draft | Egatari Studio | joining a live room (questions, polls) from the distributed file within a time window; the only network access in Egatari, opt-in | [extensions/live.md](extensions/live.md) |
+| `cast` | draft | Egatari editors | characters for the narration's speakers: heads beside the slide (or a band with the current line) that move their mouths with the voice, blink and show the expression written in the narration; the same characters for components inside a slide | [extensions/cast.md](extensions/cast.md) |
 | `embed` | draft | Egatari Studio | third-party video and maps inside a slide, loaded only when the viewer asks, from listed destinations; placeholder and link otherwise | [extensions/embed.md](extensions/embed.md) |
 
 ## Statuses
