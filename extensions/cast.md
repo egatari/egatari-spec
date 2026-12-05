@@ -12,6 +12,7 @@ Characters for the narration's speakers. A file declares its characters once. Pl
 "cast": {
   "v": 1,
   "form": "face" | "band",
+  "size": "small" | "medium" | "large"?,
   "characters": { "<id>": <character> },
   "roles": {"expert": "<id>", "novice": "<id>"?},
   "side": {"expert": "right", "novice": "left"}?,
@@ -22,6 +23,7 @@ Characters for the narration's speakers. A file declares its characters once. Pl
 ```
 
 - `form`: `face` (a head at a bottom corner of the slide) or `band` (a band along the bottom holding the heads and the current line). Without `form`, characters are declared for components only and the layout is unchanged.
+- `size`: the size of the heads with `form: face` (§2.4): `small` (default), `medium` or `large`. One size for the file, chosen by the author for the lesson (small beside a talk, large when the characters carry the narration). Ignored with `form: band`.
 - `roles`: the character of each narration role (core §1.3: single-speaker files use `expert` only). `side`: defaults `expert` right, `novice` left.
 - `faces`: where the narration's expressions (§2.5) stand, written by the producer from the `{face}` constructs of each step: `turn` the index of the turn in the step, `bound` the index in the step's `bounds` of the boundary before it in that turn, or `null` when it stands before any boundary of the turn. In source order.
 - `timing`: §2.3. Steps are addressed by step key (`<slide id>:<step>`), as in `index.audio`.
@@ -69,12 +71,12 @@ A producer that writes audio for a step writes its timing, computed from that au
 - `turns`: one interval per turn of the step, in order, in seconds of the step's audio (as `cues`, core §5.3). The producer knows them when it joins the turns (core §5.1). For recorded or imported audio of one turn, the whole step is one interval; with several turns, `turns` is omitted unless they were placed by the user or measured.
 - `mouth`: the intervals in which the voice is loud enough to show an open mouth (informative: RMS in 20 ms windows above a threshold, e.g. 15 dB below the −20 LUFS target for normalized speech (−35 dBFS), or relative to the step's own speech level for recorded or imported audio that was not normalized; open intervals at least 0.06 s, closed gaps at least 0.04 s). Times rounded to 0.01 s.
 - `audio` binds the timing to the audio it was computed from: a player uses the timing only when it equals the `sha256` of the step's current audio, and otherwise behaves as without timing. Editors recompute timing whenever they replace a step's audio.
-- **Edits.** Changing a step's narration or audio stays a tier A edit (core §7.2): the editor rewrites that step's entries of `faces` and `timing`, in the index and in `deck-extensions` (affected entries of the runtime JSON blocks), without rebuilding. Changing `form`, `roles`, `side` or the characters changes the layout and is a tier B edit.
+- **Edits.** Changing a step's narration or audio stays a tier A edit (core §7.2): the editor rewrites that step's entries of `faces` and `timing`, in the index and in `deck-extensions` (affected entries of the runtime JSON blocks), without rebuilding. Changing `form`, `size`, `roles`, `side` or the characters changes the layout and is a tier B edit.
 - *Reserved for a later version:* vowel intervals `[[start, end, "a"|"i"|"u"|"e"|"o"], …]` selecting the vowel mouths, from speech synthesis that reports mora timing (e.g. VOICEVOX) or from alignment. v1 players ignore vowel mouths.
 
 ### 2.4 Layout (producers)
 
-- `face`: each head (theme metric `--cast-head`, default 132 px of the 1280×720 slide) sits at a bottom corner, on the side of its role. The conclusion line ends short by the head's width on each side with a character. Slides without a conclusion line (`cover`, `sec`, `noconcl`) keep the head at the same corner; producers' quality checks report body content inside the head's square. On vertical slides (`layout-tate`), the heading column and the conclusion column end short by the head's height at the bottom. The body is otherwise unchanged.
+- `face`: each head sits at a bottom corner, on the side of its role. Its side is the theme metric `--cast-head` (default 132 px of the 1280×720 slide) for `size: small`, 1.5 times it for `medium` and 2 times it for `large` (198 and 264 px by default). The conclusion line ends short by the head's width on each side with a character. Slides without a conclusion line (`cover`, `sec`, `noconcl`) keep the head at the same corner; producers' quality checks report body content inside the head's square. On vertical slides (`layout-tate`), the heading column and the conclusion column end short by the head's height at the bottom. The body is otherwise unchanged.
 - `band`: a band of theme metric `--cast-band` (default 112 px) along the bottom; the body and the conclusion line sit above it, and the page number moves above it. Quality checks measure the body in the remaining area as usual.
 - The layout is written into the slides at build; a player that ignores `cast` shows the same slides with the space empty.
 
@@ -122,7 +124,7 @@ Images are raster only, decoded as images; limits as above. `egatari:<blobId>` c
 
 ## 9. Tests
 
-Valid and invalid data; a file with and without `cast` rendered identically by an ignoring player apart from the reserved space; the same frame for the same *(i, k, t)* (blink, sway, mouth) in two players and in video; the mouth opens only within `mouth` intervals of the speaking role's turn; timing whose `audio` does not match is ignored; adding `{face}` leaves `inputHash` unchanged; the expression changes at the turn start or the preceding boundary; viewer choices persist; nothing in print; quality check reports body content in the head's square.
+Valid and invalid data; a file with and without `cast` rendered identically by an ignoring player apart from the reserved space; the same frame for the same *(i, k, t)* (blink, sway, mouth) in two players and in video; the mouth opens only within `mouth` intervals of the speaking role's turn; timing whose `audio` does not match is ignored; adding `{face}` leaves `inputHash` unchanged; the expression changes at the turn start or the preceding boundary; viewer choices persist; nothing in print; quality check reports body content in the head's square, for each `size`.
 
 ## 10. Changes
 
