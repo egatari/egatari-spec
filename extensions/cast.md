@@ -16,7 +16,8 @@ Characters for the narration's speakers. A file declares its characters once. Pl
   "roles": {"expert": "<id>", "novice": "<id>"?},
   "side": {"expert": "right", "novice": "left"}?,
   "faces": { "<stepKey>": [[turn, bound, "<expression>"], …] }?,
-  "timing": { "<stepKey>": <timing> }?
+  "timing": { "<stepKey>": <timing> }?,
+  "facePart": "<name>@<version>"?
 }
 ```
 
@@ -24,6 +25,7 @@ Characters for the narration's speakers. A file declares its characters once. Pl
 - `roles`: the character of each narration role (core §1.3: single-speaker files use `expert` only). `side`: defaults `expert` right, `novice` left.
 - `faces`: where the narration's expressions (§2.5) stand, written by the producer from the `{face}` constructs of each step: `turn` the index of the turn in the step, `bound` the index in the step's `bounds` of the boundary before it in that turn, or `null` when it stands before any boundary of the turn. In source order.
 - `timing`: §2.3. Steps are addressed by step key (`<slide id>:<step>`), as in `index.audio`.
+- `facePart`: in `deck-extensions` only, the library part that draws drawn looks (§2.1), written by the producer when a character has a drawn look and the producer carries such a part (core §6.1).
 - At most 8 characters; ids `^[a-z][a-z0-9-]{0,31}$`.
 
 ### 2.1 Character
@@ -39,7 +41,7 @@ Characters for the narration's speakers. A file declares its characters once. Pl
 ```
 
 - `colour`: a theme colour role (e.g. `term`, `emph`), used for the frame of the character's lines and for a drawn look.
-- **Drawn look** `{"kind": "face", "style": "round" | "square" | "drop"}`: players and components draw a simple face (eyes, mouth, brows) for every state below, in the theme's colours.
+- **Drawn look** `{"kind": "face", "style": "round" | "square" | "drop"}`: players and components draw a simple face (eyes, mouth, brows) for every state below, in the theme's colours. When the data names a `facePart`, a player that knows that part's interface (given in its library's catalogue) SHOULD draw with the value `egatariParts.get(facePart)` returns, so that players and components show the same faces; when it returns `null`, or the player does not know the part, the player draws its own simple face.
 - **Layered look** `{"kind": "layers", "size": [w, h], "layers": [<layer>, …]}`, drawn in order (first at the back). A layer is `{"part": "base" | "eyes" | "mouth" | "brows" | "other", "images": {"<state>": "<image>", …}}`. An image is a file of the document, not data inside the index (which would make the index too large and carry each image twice): in the index, `<image>` is its archive path (core §3.3), RECOMMENDED under `cast/<character id>/`; in `deck-extensions`, it is `egatari:<blobId>` or, in a build that is not portable, a `data:` URI, as `src` in `deck-audio` (core §4). Each image is `image/png` or `image/webp`, at most 200,000 bytes, of size `size` (at most 1024 px on each side). The images of all characters together are at most 8,000,000 bytes; producers SHOULD warn above 2,000,000. States by part:
   - `eyes`: `open` (required), `closed`, optional in-between `half`; a blink plays open → half → closed → half → open.
   - `mouth`: `closed` (required), `open`; optional `a`, `i`, `u`, `e`, `o` (vowel mouths, reserved, §2.3).
