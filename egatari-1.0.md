@@ -524,7 +524,7 @@ Boundaries are listed in order across the turns of a step (`bounds`); they corre
 | `cast` | under the `cast` extension only: the file's characters, `{<id>: {name, colour, look}}` with names resolved to the document's language, read-only ([extensions/cast.md](extensions/cast.md) §2.8); absent without `cast` |
 | `live?.poll(id)` | under the `live` extension only: the revealed counts of a poll, `number[]` or `null` ([extensions/live.md](extensions/live.md) §2.5) |
 
-`ctx.deck`, which the bundled player of current drafts also passes, is that player's internal object and not part of the interface.
+`instant`, `reset` and `entered` describe one render: `mount(ctx)` receives the other members, not these, and a component reads them as `false` there. `ctx.deck`, which the bundled player of current drafts also passes, is that player's internal object and not part of the interface.
 
 **Layout.** A component MAY define `layout(ctx)`. The player calls it when the stage's laid-out size changes (scaling the whole stage by a transform, which does not change the stage's 1280×720 coordinates, is not a change of size), when fonts in use have finished loading, each time the component's slide becomes the current slide, and when the document becomes visible after being hidden; it passes the same context as `render`, with `instant` `true` and `entered` `false`, and then renders the component again at the current position; a component measures its text there, never by listening to the player's own events. Players MAY call `layout` at other times too (e.g. on every window resize); a call at an unchanged size MUST be harmless, and a part SHOULD do nothing then.
 
