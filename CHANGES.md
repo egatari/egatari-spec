@@ -2,9 +2,7 @@
 
 Egatari 1.0 is an Editor's Draft: `main` is the live draft and may change at any time. Dated snapshots are tagged `wd-YYYY-MM-DD` (Working Draft); a second snapshot on the same day adds a letter (`wd-YYYY-MM-DDb`). Implementations say which snapshot they follow (for example, "Egatari Studio 0.4.6 follows Egatari 1.0 WD 2026-10-24"). Nothing is stable before 1.0 is frozen; snapshots exist so that implementations and files can name the draft they were built against.
 
-## Since WD 2026-12-01
-
-Changes on `main` after the snapshot; they will be in the next Working Draft.
+## WD 2026-12-10
 
 - §5.4 `inputHash` and §4 `deck-narration`, clarification from the reference implementation (handoff #165): a segment of `ttsSegments` is a span or a run of text outside spans; a span keeps its tag also when it names the document language (only text outside spans has `""`, or no `lang` in `deck-narration`), and adjacent segments are not merged. Before, "`""` for the document language" could be read either way for a span in the document's own language.
 - §8.4 *Keys* (new paragraph; owner 2026-12-09, handoff #162): a component MUST call `preventDefault()` on the `keydown` of each key it acts on, and only those, and does not stop the propagation of keys it leaves alone; a key its script takes over from a native control (Space on its own button) is one it acts on; the player reads keys after the component and does not act on a marked key, on a key in an editable control, or on Space or Enter on a button, link, checkbox or radio button, and SHOULD handle other keys also when the focus is inside a component (→ goes on from a component's button reached with Tab). Before, the rule said only that the player must not act on the keys of a component's input field, and the reference player ignored every key while the focus was inside a component.
