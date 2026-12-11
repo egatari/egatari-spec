@@ -4,7 +4,9 @@ Egatari 1.0 is an Editor's Draft: `main` is the live draft and may change at any
 
 ## Since WD 2026-12-10
 
-- §4 schemas for the remaining runtime blocks (clarification; Appendix A 1): `deck-narration`, `deck-marks`, `deck-timing`, `deck-extensions` and, as a draft with §3.8, `deck-attachments`, written from the existing text of §4, §5.5, §5.7, §8.2 and §9A. `deck-marks` closes `effect` to the vocabulary of §5.7 and `role` stays `expert` or `novice` (§1). The fixture test checks them against `fixtures/runtime/{valid,invalid}` and against the runtime blocks of every document fixture.
+- §4 schemas for the remaining runtime blocks (clarification; Appendix A 1): `deck-narration`, `deck-marks`, `deck-timing`, `deck-extensions` and, as a draft with §3.8, `deck-attachments`, written from the existing text of §4, §5.5, §8.2, §8.5 and §9A. `deck-marks` closes `effect` to the vocabulary of §8.5 and `role` stays `expert` or `novice` (§1.3). The fixture test checks them against `fixtures/runtime/{valid,invalid}` and against the runtime blocks of every document fixture.
+- §3.4 *Agreement of the two layers* (new; owner, 2026-12-11; Appendix A 1): the members that appear in both the index and `deck-meta`, and the members copied into `deck-meta` and `deck-extensions`, MUST have the same values; a player plays from the runtime layer alone; an editor that finds a difference treats it as a source hash mismatch (warns, no tier A edit) and takes the index as authoritative.
+- §1.3 roles and §8.5 mark effects (owner, 2026-12-11): a 1.0 file uses only `expert`/`novice` and the five effects; a player MUST treat an unknown role as `expert` and draw an unknown effect as `underline`, so that later minor versions can add roles and effects that 1.0 players still play (the reference player already does).
 
 ## WD 2026-12-10
 
