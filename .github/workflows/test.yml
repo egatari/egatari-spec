@@ -10,3 +10,4 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run test:player   # the mini player (Appendix A 1A): document fixtures play with only §6.1 and §8.4; uses the runner's preinstalled Google Chrome (channel chrome), no browser download
+      - run: npm run test:scorm    # SCORM 1.2 lifecycle cases (bindings/scorm12.md §4 1-4) against the player in fixtures/scorm12; same Chrome

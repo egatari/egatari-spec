@@ -6,7 +6,8 @@
   "license": "MIT",
   "scripts": {
     "test": "node --import ./tools/mdit14-register.mjs tools/test-fixtures.mjs && node tools/test-tier-a.mjs",
-    "test:player": "node tools/mini-player/run.mjs --all"
+    "test:player": "node tools/mini-player/run.mjs --all",
+    "test:scorm": "node tools/scorm12/run.mjs"
   },
   "devDependencies": {
     "ajv": "8.20.0",

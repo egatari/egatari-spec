@@ -1,0 +1,7 @@
+{
+  "generator": "egatari-studio 0.7.0-rc.1",
+  "tag": "v0.7.0-rc.1",
+  "commit": "ac2b14bfebed8be4f7d50f2da4633d3ce82f4bcb",
+  "how": "node kit/build.mjs <folder> --scorm. minimal: examples/minimal with egatari.json {docId 3b0e9c52-7c1d-4e8a-9f60-2d5a1b7c4e10, componentsCatalogue 2}; slide ids assigned at build (s-53jon5, s-hgnyse, s-mccee5, s-up7cnw, s-e26nro, s-p5afrz). minimal-reordered: the same folder with the last two slides swapped (same number of steps, different step order, so a different h).",
+  "checked_by": "tools/scorm12/run.mjs (npm run test:scorm), cases in lifecycle.json"
+}

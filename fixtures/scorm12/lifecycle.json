@@ -1,0 +1,36 @@
+{
+  "about": "SCORM 1.2 lifecycle cases (bindings/scorm12.md §4, cases 1-4), run by tools/scorm12/run.mjs. Each case is a list of sessions against a strict SCORM 1.2 API; what a session commits is what the next one starts with. Step positions are ordinals in the timeline the player announces (Player P8 `ready`).",
+  "cases": [
+    {
+      "name": "suspend-resume",
+      "binding": "§4 case 1",
+      "sessions": [
+        { "package": "minimal.scorm.zip", "visit": [3, 4, 5, 9], "expect": { "status": "incomplete", "exit": "suspend" } },
+        { "package": "minimal.scorm.zip", "expectStartAt": "stored", "visit": [10], "expectSeenCarried": true, "expect": { "status": "incomplete", "exit": "suspend" } }
+      ]
+    },
+    {
+      "name": "completion",
+      "binding": "§4 case 2, §3",
+      "sessions": [
+        { "package": "minimal.scorm.zip", "visit": "all", "expect": { "status": "completed", "exit": "", "seenAll": true, "neverIncompleteAfterCompleted": true } }
+      ]
+    },
+    {
+      "name": "review-after-completion",
+      "binding": "§4 case 3, §2.1 start",
+      "sessions": [
+        { "package": "minimal.scorm.zip", "visit": "all", "expect": { "status": "completed", "exit": "" } },
+        { "package": "minimal.scorm.zip", "mode": "review", "visit": [2, 7], "expect": { "status": "completed", "neverIncompleteAfterCompleted": true } }
+      ]
+    },
+    {
+      "name": "changed-file",
+      "binding": "§4 case 4, §2.2 on resume",
+      "sessions": [
+        { "package": "minimal.scorm.zip", "visit": [3, 4, 5], "expect": { "status": "incomplete", "exit": "suspend" } },
+        { "package": "minimal-reordered.scorm.zip", "expectStartAt": 0, "visit": [1], "expectSeenCarried": false, "expect": { "status": "incomplete", "exit": "suspend" } }
+      ]
+    }
+  ]
+}

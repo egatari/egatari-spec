@@ -6,6 +6,7 @@
 | `input-hash/` | `narration.md` and `expected.json` with the canonical string and `inputHash` per step (§5.4) | present |
 | `documents/` | 31 complete `.ega.html` files, each with `<name>.expect.json` describing what a conforming reader must do (members below) | **1.0 shape**: written by Egatari Studio v0.7.0-rc.1 (commit ac2b14bf, player `egatari-player` 1.16.0; `documents/SOURCE.json`); rewritten again from the release that goes with the frozen 1.0 (handoff #122 1-3). Exceptions: `legacy-heading-keys` is kept from Studio v0.3.1 on purpose (no `player`, heading-text keys: the pre-1.0 draft case, which the current writer no longer produces), and `idless-source` is its 1.0 counterpart (a source written without slide ids; ids are assigned at export and the keys are slide ids). The writer's own `missing-player`, `no-policy`, `policy-loosened` and `policy-reordered` are not copied: `documents-1.0/` holds those cases with the conformance expectations |
 | `tier-a/` | tier A edits that bring in characters the embedded fonts do not cover (§7.2, font supplements), each with its base and the edit; checked by `node tools/test-tier-a.mjs` (part of `npm test`) | present: 2 files, written by Egatari Studio v0.7.0-rc.1 (`tier-a/SOURCE.json`) |
+| `scorm12/` | SCORM 1.2 packages and the lifecycle cases of the binding (bindings/scorm12.md §4, cases 1-4) in `lifecycle.json`; run with `npm run test:scorm` (Chrome, as the mini player) | present: 2 packages, written by Egatari Studio v0.7.0-rc.1 (`scorm12/SOURCE.json`). Case 5 (several languages) is checked by Studio's own test and in Moodle |
 
 ## `expect.json` members (`documents/`)
 
@@ -57,6 +58,19 @@ Each `<name>.ega.html` is a tier A edit (§7.2) of the file named by `base` in `
 | `second-supplement` | `tier-a/new-glyph` | a second edit brings in 麓: `egatari-font-supplement-1` follows `-0`; `-0` is unchanged |
 
 `tools/test-tier-a.mjs` checks these from the specification text alone: it blanks the tier A regions (the runtime JSON blocks, the readable layer's step entries, the index, the blobs and the new supplements) in the base and in the edited file and requires the rest to be byte-identical; it verifies the index's `data-sha256` and that every listed blob is present; and it checks the numbering, placement, faces and coverage of the supplements. A reader or editor under test can apply the same `edit` to the base and compare its output with these rules (not with the bytes: another editor may subset differently).
+
+## SCORM 1.2 lifecycle (`scorm12/`)
+
+`tools/scorm12/run.mjs` serves a package over http, opens a host page with a SCORM 1.2 `API` and loads the package's `index.html?embed=1` in an iframe. The `API` is a strict model written from the binding and the SCORM 1.2 run-time rules: only committed values carry over to the next session; `cmi.core.entry` is `resume` when the committed exit was `suspend`; the vocabularies of `lesson_status` and `exit`, the `HHHH:MM:SS.SS` session time, the 255- and 4096-character limits and the read-only elements are enforced; calls after `LMSFinish` fail. The player is driven only through Player P8 (`ready` gives the timeline, `seek` moves, `position` reports) plus one click as the first user gesture; closing is the iframe navigating away (`pagehide`). So any player that implements P8 and the binding can be checked with the same packages repacked around it.
+
+In every session it checks: `LMSInitialize` first and once, `LMSFinish` last and once, nothing the `API` refuses, a session time; outside review mode, `lesson_location` is `#<ordinal>` of the last position, and `suspend_data` has `v` 1, `n`, `h` (recomputed from the timeline) and a `seen` bitset equal to the steps reached (plus, on resume, the steps carried over). Per case (`lifecycle.json`):
+
+| Case | Sessions | Expected |
+|---|---|---|
+| `suspend-resume` | visit some steps, skipping some; close; reopen | `incomplete`, exit `suspend`; the reopened session returns to the stored position and keeps the visited set |
+| `completion` | visit every step | `completed`, exit `""`, every step seen |
+| `review-after-completion` | complete; reopen in `review` mode | stays `completed`; in review nothing is written except session time and exit at termination |
+| `changed-file` | visit some steps; reopen with `minimal-reordered` (same number of steps, another order) | the resume data are ignored (`h` differs): starts at the beginning, `seen` holds only the new session's steps |
 
 ## Planned document fixtures
 
