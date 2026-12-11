@@ -2,6 +2,10 @@
 
 Egatari 1.0 is an Editor's Draft: `main` is the live draft and may change at any time. Dated snapshots are tagged `wd-YYYY-MM-DD` (Working Draft); a second snapshot on the same day adds a letter (`wd-YYYY-MM-DDb`). Implementations say which snapshot they follow (for example, "Egatari Studio 0.4.6 follows Egatari 1.0 WD 2026-10-24"). Nothing is stable before 1.0 is frozen; snapshots exist so that implementations and files can name the draft they were built against.
 
+## Since WD 2026-12-10
+
+- §4 schemas for the remaining runtime blocks (clarification; Appendix A 1): `deck-narration`, `deck-marks`, `deck-timing`, `deck-extensions` and, as a draft with §3.8, `deck-attachments`, written from the existing text of §4, §5.5, §5.7, §8.2 and §9A. `deck-marks` closes `effect` to the vocabulary of §5.7 and `role` stays `expert` or `novice` (§1). The fixture test checks them against `fixtures/runtime/{valid,invalid}` and against the runtime blocks of every document fixture.
+
 ## WD 2026-12-10
 
 - §5.4 `inputHash` and §4 `deck-narration`, clarification from the reference implementation (handoff #165): a segment of `ttsSegments` is a span or a run of text outside spans; a span keeps its tag also when it names the document language (only text outside spans has `""`, or no `lang` in `deck-narration`), and adjacent segments are not merged. Before, "`""` for the document language" could be read either way for a span in the document's own language.

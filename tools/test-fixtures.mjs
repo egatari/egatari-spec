@@ -1,4 +1,5 @@
-// Check the JSON Schemas against fixtures/index/{valid,invalid}, the inputHash vectors,
+// Check the JSON Schemas against fixtures/index/{valid,invalid} and fixtures/runtime/{valid,invalid},
+// the runtime blocks of the document fixtures, the inputHash vectors,
 // and the Egatari Text fixtures in fixtures/article-text/ (§9C.2).
 // `node tools/test-fixtures.mjs --update-article-text` rewrites every valid/*/expected.json.
 import Ajv from 'ajv/dist/2020.js';
@@ -27,6 +28,41 @@ for (const kind of ['valid', 'invalid']) {
     total++;
   if (!pass) failed++;
     console.log(`${pass ? 'ok  ' : 'FAIL'} index/${kind}/${f}${pass ? '' : ' ' + JSON.stringify(validate.errors?.slice(0, 2))}`);
+  }
+}
+// Runtime blocks (§4): fixtures/runtime/{valid,invalid}/<block id>.<case>.json against
+// schema/<block id>.schema.json, and every runtime block of the document fixtures.
+const blockSchema = (id) => ajv.getSchema(`https://egatari.org/schema/${id}.schema.json`);
+for (const kind of ['valid', 'invalid']) {
+  const dir = path.join(root, 'fixtures', 'runtime', kind);
+  for (const f of fs.readdirSync(dir).sort()) {
+    const v = blockSchema(f.split('.')[0]);
+    const ok = !!v && v(JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')));
+    const pass = !!v && ok === (kind === 'valid');
+    total++;
+    if (!pass) failed++;
+    console.log(`${pass ? 'ok  ' : 'FAIL'} runtime/${kind}/${f}${pass ? '' : ' ' + (v ? JSON.stringify(v.errors?.slice(0, 2)) : 'no schema')}`);
+  }
+}
+const BLOCK_IDS = ['deck-meta', 'deck-narration', 'deck-marks', 'deck-audio', 'deck-timing', 'deck-attachments', 'deck-extensions'];
+for (const d of ['documents', 'documents-1.0']) {
+  const dir = path.join(root, 'fixtures', d);
+  for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.ega.html')).sort()) {
+    const html = fs.readFileSync(path.join(dir, f), 'utf8');
+    const bad = [];
+    for (const id of BLOCK_IDS) {
+      const m = html.match(new RegExp(`<script[^>]*\\bid="${id}"[^>]*>([\\s\\S]*?)</script>`));
+      if (!m) continue;
+      let data; try { data = JSON.parse(m[1]); } catch { bad.push(`${id}: not JSON`); continue; }
+      // A file without player is a pre-1.0 draft (§7.1); its deck-meta is not a 1.0 deck-meta.
+      if (id === 'deck-meta' && !('player' in data)) continue;
+      const v = blockSchema(id);
+      if (!v(data)) bad.push(`${id}: ${JSON.stringify(v.errors.slice(0, 2))}`);
+    }
+    const pass = bad.length === 0;
+    total++;
+    if (!pass) failed++;
+    console.log(`${pass ? 'ok  ' : 'FAIL'} ${d}/${f} runtime blocks${pass ? '' : ' ' + bad.join('; ')}`);
   }
 }
 const vectors = JSON.parse(fs.readFileSync(path.join(root, 'fixtures', 'input-hash', 'expected.json'), 'utf8'));
