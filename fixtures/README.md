@@ -4,7 +4,27 @@
 |---|---|---|
 | `index/valid/`, `index/invalid/` | index JSON documents; every `invalid/` file must be rejected by the schemas | present |
 | `input-hash/` | `narration.md` and `expected.json` with the canonical string and `inputHash` per step (§5.4) | present |
-| `documents/` | 30 complete `.ega.html` files, each with `<name>.expect.json` describing what a conforming reader must do | **1.0 shape**: written by Egatari Studio v0.6.23 (commit 1a7abc39, player `egatari-player` 1.13.0; `documents/SOURCE.json`); rewritten again from the release that goes with the frozen 1.0 (handoff #122 1-3). Two exceptions: `legacy-heading-keys` is kept from Studio v0.3.1 on purpose (no `player`, heading-text keys: the pre-1.0 draft case, which the current writer no longer produces), and `idless-source` is its 1.0 counterpart (a source written without slide ids; ids are assigned at export and the keys are slide ids) |
+| `documents/` | 31 complete `.ega.html` files, each with `<name>.expect.json` describing what a conforming reader must do (members below) | **1.0 shape**: written by Egatari Studio v0.7.0-rc.1 (commit ac2b14bf, player `egatari-player` 1.16.0; `documents/SOURCE.json`); rewritten again from the release that goes with the frozen 1.0 (handoff #122 1-3). Exceptions: `legacy-heading-keys` is kept from Studio v0.3.1 on purpose (no `player`, heading-text keys: the pre-1.0 draft case, which the current writer no longer produces), and `idless-source` is its 1.0 counterpart (a source written without slide ids; ids are assigned at export and the keys are slide ids). The writer's own `missing-player`, `no-policy`, `policy-loosened` and `policy-reordered` are not copied: `documents-1.0/` holds those cases with the conformance expectations |
+
+## `expect.json` members (`documents/`)
+
+Every member is optional except `read`. A reader under test checks the members it implements and ignores the rest.
+
+| Member | Value | Meaning |
+|---|---|---|
+| `read` | `"ok"` or `{"error": code}` | opening the source layer (§3): succeeds, or MUST be rejected with this kind of error. Codes: `bad-blob`, `bad-index-hash`, `bad-path`, `docid-mismatch`, `duplicate-id`, `duplicate-member`, `index-too-large`, `missing-chunk`, `no-source`, `unknown-feature`, `unsupported-version` |
+| `extract` | `"ok"` or `{"error": code}` | extracting the files without editing when `read` is rejected (for example a future major version): still possible, or rejected with this code (`bad-blob`, `invalid-index`) |
+| `play` | `true` | the runtime layer plays, whatever `read` says |
+| `profile` | `"core"` or `"extended"` | the profile the file declares (§2) |
+| `code` | `true` / `false` | whether the source carries executable code; `profile: "core"` with `code: true` is a mislabelled file that a reader MUST treat as Extended |
+| `canary` | a global name | a script in the source sets this global if it runs; a reader MUST NOT run it outside the sandbox |
+| `sourceMatches` | `false` | `sourceSha256` does not match the source; warn, no tier A edit (§3.4) |
+| `identicalSource` | `true` | a source containing `</script>` and `<!--` comes back byte-identical |
+| `preserved` | a member name | an unknown optional member that a re-export MUST keep |
+| `unknownEverywhere` | `true` | unknown members appear in every object; all are kept |
+| `idKeys` | `true` | narration and audio keys are slide ids |
+| `audioKeys` | array of keys | the audio keys in order (`legacy-heading-keys`: heading text and step) |
+| `derivedFrom` | array of docIds | `derivedFrom` lists the sources in this order (§3.6.1); the file's own docId differs from all of them |
 
 ## 1.0-shape document fixtures (`documents-1.0/`)
 
