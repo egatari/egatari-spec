@@ -45,7 +45,7 @@ for (const kind of ['valid', 'invalid']) {
   }
 }
 const BLOCK_IDS = ['deck-meta', 'deck-narration', 'deck-marks', 'deck-audio', 'deck-timing', 'deck-attachments', 'deck-extensions'];
-for (const d of ['documents', 'documents-1.0']) {
+for (const d of ['documents', 'documents-1.0', 'tier-a']) {
   const dir = path.join(root, 'fixtures', d);
   for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.ega.html')).sort()) {
     const html = fs.readFileSync(path.join(dir, f), 'utf8');

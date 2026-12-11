@@ -1,0 +1,6 @@
+{
+  "base": "tier-a/new-glyph.ega.html",
+  "edit": { "file": "narration.md", "replace": ["まず、何を最小化するのかを確かめます。", "まず、何を最小化するのかを確かめます。麓の谷を目指します。"] },
+  "narration": ["鬱蒼とした森を下る道に例えます。", "麓の谷を目指します。"],
+  "supplement": { "count": 1, "ids": ["egatari-font-supplement-1"], "families": ["BIZ UDPGothic"], "chars": "麓" }
+}

@@ -5,6 +5,7 @@
 | `index/valid/`, `index/invalid/` | index JSON documents; every `invalid/` file must be rejected by the schemas | present |
 | `input-hash/` | `narration.md` and `expected.json` with the canonical string and `inputHash` per step (§5.4) | present |
 | `documents/` | 31 complete `.ega.html` files, each with `<name>.expect.json` describing what a conforming reader must do (members below) | **1.0 shape**: written by Egatari Studio v0.7.0-rc.1 (commit ac2b14bf, player `egatari-player` 1.16.0; `documents/SOURCE.json`); rewritten again from the release that goes with the frozen 1.0 (handoff #122 1-3). Exceptions: `legacy-heading-keys` is kept from Studio v0.3.1 on purpose (no `player`, heading-text keys: the pre-1.0 draft case, which the current writer no longer produces), and `idless-source` is its 1.0 counterpart (a source written without slide ids; ids are assigned at export and the keys are slide ids). The writer's own `missing-player`, `no-policy`, `policy-loosened` and `policy-reordered` are not copied: `documents-1.0/` holds those cases with the conformance expectations |
+| `tier-a/` | tier A edits that bring in characters the embedded fonts do not cover (§7.2, font supplements), each with its base and the edit; checked by `node tools/test-tier-a.mjs` (part of `npm test`) | present: 2 files, written by Egatari Studio v0.7.0-rc.1 (`tier-a/SOURCE.json`) |
 
 ## `expect.json` members (`documents/`)
 
@@ -45,6 +46,17 @@ Every member is optional except `read`. A reader under test checks the members i
 The three `parts-*` files were written by Egatari Studio with the parts placement of §6.1 (`data-egatari-registry`, `data-egatari-part`); they are not derived. Their `expect.json` has a `miniPlayer` member: what `npm run test:player` (tools/mini-player/run.mjs) must see when the file plays with only §6.1 and §8.4, with no `DECK` and the bundled player's script removed: the registry's `defined` and `failed` in order, the parts' reports, each slide's largest step, and that rendering is a function of the position (Appendix A 1A).
 
 Still to come (needs a producer that writes them): `book-only` (an article without slides). The pre-1.0 draft case is `documents/legacy-heading-keys` (a Studio v0.3.1 file).
+
+## Tier A edits with new characters (`tier-a/`)
+
+Each `<name>.ega.html` is a tier A edit (§7.2) of the file named by `base` in `<name>.expect.json` (relative to `fixtures/`). `edit` is the change to the archived source; `narration` lists texts the readable layer must contain afterwards; `supplement` gives the supplements the edit adds (`count`, `ids`), the families the narration is shown in (`families`) and the characters the fixture is about (`chars`: not covered by the base, covered afterwards).
+
+| Name | Base | Expected |
+|---|---|---|
+| `new-glyph` | `documents-1.0/minimal` | the narration gains 蒼, which the embedded BIZ UDPGothic does not cover: one supplement `egatari-font-supplement-0`, directly after the last font style element, with `@font-face` rules for the embedded faces only (400 and 700); every byte outside the tier A regions is unchanged, existing font data included |
+| `second-supplement` | `tier-a/new-glyph` | a second edit brings in 麓: `egatari-font-supplement-1` follows `-0`; `-0` is unchanged |
+
+`tools/test-tier-a.mjs` checks these from the specification text alone: it blanks the tier A regions (the runtime JSON blocks, the readable layer's step entries, the index, the blobs and the new supplements) in the base and in the edited file and requires the rest to be byte-identical; it verifies the index's `data-sha256` and that every listed blob is present; and it checks the numbering, placement, faces and coverage of the supplements. A reader or editor under test can apply the same `edit` to the base and compare its output with these rules (not with the bytes: another editor may subset differently).
 
 ## Planned document fixtures
 

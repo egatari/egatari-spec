@@ -1,0 +1,6 @@
+{
+  "base": "documents-1.0/minimal.ega.html",
+  "edit": { "file": "narration.md", "replace": ["今回は、勾配降下法の基本を説明します。", "今回は、勾配降下法の基本を説明します。鬱蒼とした森を下る道に例えます。"] },
+  "narration": ["鬱蒼とした森を下る道に例えます。"],
+  "supplement": { "count": 1, "ids": ["egatari-font-supplement-0"], "families": ["BIZ UDPGothic"], "chars": "蒼" }
+}

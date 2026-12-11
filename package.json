@@ -5,7 +5,7 @@
   "description": "Egatari specification: schemas and conformance fixtures",
   "license": "MIT",
   "scripts": {
-    "test": "node --import ./tools/mdit14-register.mjs tools/test-fixtures.mjs",
+    "test": "node --import ./tools/mdit14-register.mjs tools/test-fixtures.mjs && node tools/test-tier-a.mjs",
     "test:player": "node tools/mini-player/run.mjs --all"
   },
   "devDependencies": {

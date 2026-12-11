@@ -1,0 +1,7 @@
+{
+  "generator": "egatari-studio 0.7.0-rc.1",
+  "tag": "v0.7.0-rc.1",
+  "commit": "ac2b14bfebed8be4f7d50f2da4633d3ce82f4bcb",
+  "how": "kit/core/tier-a.mjs tierA() with the @fontsource faces and the font subsetter, applied to fixtures/documents-1.0/minimal.ega.html (new-glyph) and then to new-glyph.ega.html (second-supplement); the edit of each is in its expect.json. Two runs give identical bytes.",
+  "checked_by": "tools/test-tier-a.mjs (written from §7.2, independent of the producer)"
+}
