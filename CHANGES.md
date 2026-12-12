@@ -2,6 +2,10 @@
 
 Egatari 1.0 is an Editor's Draft: `main` is the live draft and may change at any time. Dated snapshots are tagged `wd-YYYY-MM-DD` (Working Draft); a second snapshot on the same day adds a letter (`wd-YYYY-MM-DDb`). Implementations say which snapshot they follow (for example, "Egatari Studio 0.4.6 follows Egatari 1.0 WD 2026-10-24"). Nothing is stable before 1.0 is frozen; snapshots exist so that implementations and files can name the draft they were built against.
 
+## Since WD 2026-12-12
+
+- Appendix A: an opening paragraph says which open issues are settled for 1.0 (1A, 1, 2, 3, 9, 12's governance) and why the rest do not block freezing 1.0 (tolerances and notes; later features added as ignorable features or extensions, §3.5, §7.1, §9A). Item 1 no longer says *Blocker*.
+
 ## WD 2026-12-12
 
 - Fixtures (Appendix A 9, now present): `fixtures/tier-a/` holds tier A edits that bring in characters the embedded fonts do not cover, checked from §7.2 alone by `tools/test-tier-a.mjs` (bytes outside the tier A regions, the index hash, the numbering, placement, faces and coverage of the font supplements); `fixtures/scorm12/` holds SCORM 1.2 packages and cases 1–4 of the binding's §4, run against the player in the package through Player P8 and a strict SCORM 1.2 API by `tools/scorm12/run.mjs` (`npm run test:scorm`, also in CI).
