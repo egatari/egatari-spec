@@ -27,6 +27,7 @@ Every member is optional except `read`. A reader under test checks the members i
 | `idKeys` | `true` | narration and audio keys are slide ids |
 | `audioKeys` | array of keys | the audio keys in order (`legacy-heading-keys`: heading text and step) |
 | `derivedFrom` | array of docIds | `derivedFrom` lists the sources in this order (§3.6.1); the file's own docId differs from all of them |
+| `unpack` | `"ok"` or `{"error": code}` | writing the archive's files to a folder (§3.3, *Writing to a folder*): succeeds, or MUST write nothing and be refused with this code (`bad-path`) |
 
 ## 1.0-shape document fixtures (`documents-1.0/`)
 
@@ -42,6 +43,8 @@ Every member is optional except `read`. A reader under test checks the members i
 | `foreign-player` | `player` is `example-player 2.3.4` | reads and plays; a tier A edit keeps `player` and `generator`; a rebuild warns that the player changes |
 | `parts-2x` | — (a lesson with parts library 2.x parts: `m-bars`, `m-flow`, the libraries they require) | reads, conforms, plays; plays in the mini player |
 | `parts-2x-play-only` | the play-only copy of `parts-2x` (§3.7) | read as a play-only file (`playOnly`); nothing to edit; plays; plays in the mini player |
+| `vcs-path` | `files` gains `.git/config` (sharing the blob of `narration.md`); `sourceSha256` recomputed | reads and plays; unpacking into a folder writes nothing (`unpack`: `bad-path`, §3.3) |
+| `vcs-short-name` | `files` gains `GIT~1/hooks/post-checkout` (a Windows short name for `.git`); `sourceSha256` recomputed | as `vcs-path` |
 | `parts-two-versions` | — (`m-bars` 2.0.0 requires `base` 1.0.0, `m-balance` 2.0.2 requires `base` 1.3.0) | reads, conforms, plays; `index.components` and the registry hold both versions of `base`; plays in the mini player |
 
 The three `parts-*` files were written by Egatari Studio with the parts placement of §6.1 (`data-egatari-registry`, `data-egatari-part`); they are not derived. Their `expect.json` has a `miniPlayer` member: what `npm run test:player` (tools/mini-player/run.mjs) must see when the file plays with only §6.1 and §8.4, with no `DECK` and the bundled player's script removed: the registry's `defined` and `failed` in order, the parts' reports, each slide's largest step, and that rendering is a function of the position (Appendix A 1A).

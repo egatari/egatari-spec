@@ -4,6 +4,7 @@ Egatari 1.0 is an Editor's Draft: `main` is the live draft and may change at any
 
 ## Since WD 2026-12-12
 
+- §3.3 *Writing to a folder* (new; owner, 2026-12-12) and §11: a tool that unpacks an archive into a folder MUST check every path first and write nothing if a segment is a version-control directory (`.git`, `.hg`, `.svn`, `.bzr`, `_darcs`, `CVS`, `.jj`, `.pijul`) or `git~<digits>`, compared case-insensitively. Reading, playing and editing such a file are not refused. Fixtures `documents-1.0/vcs-path` and `documents-1.0/vcs-short-name`, and the `expect.json` member `unpack`.
 - Appendix A: an opening paragraph says which open issues are settled for 1.0 (1A, 1, 2, 3, 9, 12's governance) and why the rest do not block freezing 1.0 (tolerances and notes; later features added as ignorable features or extensions, §3.5, §7.1, §9A). Item 1 no longer says *Blocker*.
 
 ## WD 2026-12-12

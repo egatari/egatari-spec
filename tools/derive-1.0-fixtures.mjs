@@ -31,6 +31,19 @@ function editPolicy(html, fn) {
   return html.replace(CSP, (_, p) => `<meta http-equiv="Content-Security-Policy" content="${fn(p)}">`);
 }
 const drop = (k) => (o) => { const c = { ...o }; delete c[k]; return c; };
+// add a path to files that shares an existing blob (contents do not matter), and recompute
+// sourceSha256 (§3.4) in the index and deck-meta, so that the file fails only for the path
+function addPath(html, p, from) {
+  let src;
+  const out = editIndex(html, (ix) => {
+    const files = { ...ix.files, [p]: ix.files[from] };
+    const lines = Object.keys(files).filter((k) => !k.startsWith('audio/')).sort()
+      .map((k) => `${k}\t${ix.blobs[files[k]].sha256}\n`).join('');
+    src = sha(lines);
+    return { ...ix, files, sourceSha256: src };
+  });
+  return editMeta(out, (m) => ({ ...m, sourceSha256: src }));
+}
 
 const out = {
   'missing-player': [
@@ -53,6 +66,14 @@ const out = {
     editMeta(editIndex(base, (ix) => ({ ...ix, player: { name: 'example-player', version: '2.3.4', title: 'Example Player' } })),
       (m) => ({ ...m, player: { name: 'example-player', version: '2.3.4', title: 'Example Player' } })),
     { read: 'ok', play: true, tierA: { keeps: ['player', 'generator'] }, rebuild: { warns: 'player-change' } },
+  ],
+  'vcs-path': [
+    addPath(base, '.git/config', 'narration.md'),
+    { read: 'ok', play: true, unpack: { error: 'bad-path' } },
+  ],
+  'vcs-short-name': [
+    addPath(base, 'GIT~1/hooks/post-checkout', 'narration.md'),
+    { read: 'ok', play: true, unpack: { error: 'bad-path' } },
   ],
 };
 fs.writeFileSync(path.join(dir, 'minimal.expect.json'), JSON.stringify({ read: 'ok', conforming: true, play: true }, null, 2) + '\n');
