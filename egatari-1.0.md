@@ -1,6 +1,6 @@
-# Egatari 1.0 — Editor's Draft
+# Egatari 1.0
 
-**Status:** Editor's Draft. Not stable. Anything may change before 1.0 is frozen. Dated snapshots: [CHANGES.md](CHANGES.md) (latest: WD 2026-12-12).
+**Status:** Egatari 1.0, frozen on 2026-12-20 (tag `v1.0.0`). Later minor versions only add what 1.0 readers and players already ignore (§7.1); corrections that do not change what a conforming file, reader or player does are listed in [CHANGES.md](CHANGES.md). Sections marked *Draft* below are not part of 1.0 conformance.
 **Editors:** Gendo Kumoi (Nagaoka University of Technology).
 **Companion:** [Egatari Player 1.0](egatari-player-1.0.md) — how players show an Egatari file (modes, layouts, playback, links, embedding), versioned separately.
 **Reference implementation:** [Egatari Studio](https://github.com/egatari/egatari-studio) (producer and editor, https://studio.egatari.org/), which bundles Egatari Player.

@@ -1,8 +1,13 @@
 # Changes
 
-Egatari 1.0 is an Editor's Draft: `main` is the live draft and may change at any time. Dated snapshots are tagged `wd-YYYY-MM-DD` (Working Draft); a second snapshot on the same day adds a letter (`wd-YYYY-MM-DDb`). Implementations say which snapshot they follow (for example, "Egatari Studio 0.4.6 follows Egatari 1.0 WD 2026-10-24"). Nothing is stable before 1.0 is frozen; snapshots exist so that implementations and files can name the draft they were built against.
+Egatari 1.0 and Egatari Player 1.0 were frozen on 2026-12-20 and tagged `v1.0.0`. Later versions follow semver: a minor version only adds what 1.0 readers and players ignore (§7.1); a patch only corrects text without changing what a conforming file, reader or player does. Before 1.0 the specification was an Editor's Draft, with dated snapshots tagged `wd-YYYY-MM-DD` (Working Draft); they are listed below.
 
-## Since WD 2026-12-12
+## 1.0.0 (2026-12-20)
+
+- Status: Egatari 1.0 and Egatari Player 1.0 are frozen (owner, 2026-12-11: both on the same day, tag `v1.0.0`). Extensions and bindings keep their own status.
+- Fixtures: `fixtures/documents/` written again with the player of Egatari Studio v0.7.0 (`egatari-player` 1.19.1; Studio commit dfd9262a).
+
+## WD 2026-12-19
 
 - Extension `live` §3 (owner, 2026-12-13): results are learner records and stay outside the Egatari file; an editor MAY read them to show them against the file but MUST NOT write them into the file, as an attachment or otherwise, or into a derivative. Before, the extension allowed adding them to the teacher's file as a `data` attachment, which contradicted §3.8 (no learner records in attachments).
 - §3.3 *Writing to a folder* (new; owner, 2026-12-12) and §11: a tool that unpacks an archive into a folder MUST check every path first and write nothing if a segment is a version-control directory (`.git`, `.hg`, `.svn`, `.bzr`, `_darcs`, `CVS`, `.jj`, `.pijul`) or `git~<digits>`, compared case-insensitively. Reading, playing and editing such a file are not refused. Fixtures `documents-1.0/vcs-path` and `documents-1.0/vcs-short-name`, and the `expect.json` member `unpack`.
