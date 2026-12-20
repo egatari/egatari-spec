@@ -1,8 +1,8 @@
 {
-  "generator": "egatari-studio 0.7.0-rc.1",
+  "generator": "egatari-studio 0.7.0-rc.7",
   "repository": "https://github.com/egatari/egatari-studio",
-  "tag": "v0.7.0-rc.1",
-  "commit": "ac2b14bfebed8be4f7d50f2da4633d3ce82f4bcb",
+  "tag": null,
+  "commit": "dfd9262aa82a0c2f71886067cb251488b9fe38c3",
   "command": "node tools/portable-fixtures.mjs <dir>",
-  "note": "legacy-heading-keys.* is kept from Studio v0.3.1 (e131d041) on purpose: the current writer no longer produces it. The generator also writes missing-player, no-policy, policy-loosened and policy-reordered; they are not copied here because documents-1.0/ holds those cases with the conformance expectations (conforming, report). idless-source and joined-derived-from get fresh slide ids and docIds on every run, so a rerun does not reproduce their bytes."
+  "note": "legacy-heading-keys.* is kept from Studio v0.3.1 (e131d041) on purpose: the current writer no longer produces it. The generator also writes missing-player, no-policy, policy-loosened and policy-reordered; they are not copied here because documents-1.0/ holds those cases with the conformance expectations (conforming, report). idless-source and joined-derived-from get fresh slide ids and docIds on every run, so a rerun does not reproduce their bytes. Written at Studio main dfd9262a (after v0.7.0-rc.7, player egatari-player 1.19.1, the player that ships in v0.7.0); the generator string still reads 0.7.0-rc.7 because the version is raised only at release."
 }
