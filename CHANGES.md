@@ -2,6 +2,10 @@
 
 Egatari 1.0 and Egatari Player 1.0 were frozen on 2026-12-20 and tagged `v1.0.0`. Later versions follow semver: a minor version only adds what 1.0 readers and players ignore (§7.1); a patch only corrects text without changing what a conforming file, reader or player does. Before 1.0 the specification was an Editor's Draft, with dated snapshots tagged `wd-YYYY-MM-DD` (Working Draft); they are listed below.
 
+## 1.0.1 (2026-12-23)
+
+- `CITATION.cff` added, so that the specification can be cited and archived with a DOI. No text, schema or fixture of Egatari 1.0 or Egatari Player 1.0 changed.
+
 ## 1.0.0 (2026-12-20)
 
 - Status: Egatari 1.0 and Egatari Player 1.0 are frozen (owner, 2026-12-11: both on the same day, tag `v1.0.0`). Extensions and bindings keep their own status.
