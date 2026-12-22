@@ -25,6 +25,8 @@ The published text is served at <https://egatari.org/> from the [egatari/egatari
 
 Status: **Egatari 1.0** and **Egatari Player 1.0**, frozen on 2026-12-20 (tag `v1.0.0`). Extensions and the SCORM 1.2 binding keep their own status (drafts). Feedback is welcome in [Issues](https://github.com/egatari/egatari-spec/issues).
 
+To cite the specification, use [CITATION.cff](CITATION.cff) or the DOI [10.5281/zenodo.25544089](https://doi.org/10.5281/zenodo.25544089), which always leads to the latest archived version.
+
 Check the schemas against the fixtures with `npm ci && npm test`.
 
  The specification text is licensed under [CC BY 4.0](LICENSE.md); schemas and fixtures under the repository's MIT license.
