@@ -7,14 +7,14 @@ abstract: >-
   one HTML file that plays as a talk, a video or a book, offline, and keeps
   its editable source. This record holds the specification (Egatari 1.0 and
   Egatari Player 1.0), the JSON Schemas and the conformance fixtures.
+  The text is licensed under CC BY 4.0; the schemas, fixtures and tools under
+  the MIT License.
 authors:
   - family-names: Kumoi
     given-names: Gendo
     affiliation: Nagaoka University of Technology
     orcid: "https://orcid.org/0000-0002-6093-0213"
-license:
-  - CC-BY-4.0
-  - MIT
+license: CC-BY-4.0
 repository-code: "https://github.com/egatari/egatari-spec"
 url: "https://egatari.org/"
 keywords:
@@ -24,5 +24,5 @@ keywords:
   - narration
   - educational materials
   - HTML
-version: "1.0.1"
+version: "1.0.2"
 date-released: "2026-12-23"

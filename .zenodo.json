@@ -1,0 +1,19 @@
+{
+  "title": "Egatari 1.0: an open file format for narrated, animated slides",
+  "upload_type": "publication",
+  "publication_type": "technicalnote",
+  "description": "<p>Egatari (絵語り) is an open file format for narrated, animated slides: one HTML file that plays as a talk, a video or a book, offline, and keeps its editable source. This record holds the specification (Egatari 1.0 and Egatari Player 1.0), the JSON Schemas and the conformance fixtures.</p><p>The text of the specification is licensed under CC BY 4.0. The JSON Schemas, fixtures and tools are licensed under the MIT License. The Egatari logo is not covered by either license; see LICENSE.md.</p>",
+  "creators": [
+    {
+      "name": "Kumoi, Gendo",
+      "affiliation": "Nagaoka University of Technology",
+      "orcid": "0000-0002-6093-0213"
+    }
+  ],
+  "license": "cc-by-4.0",
+  "language": "eng",
+  "keywords": ["file format", "specification", "slides", "narration", "educational materials", "HTML"],
+  "related_identifiers": [
+    { "identifier": "https://egatari.org/", "relation": "isDocumentedBy", "scheme": "url" }
+  ]
+}
