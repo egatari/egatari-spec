@@ -1,6 +1,6 @@
 # Egatari 1.1
 
-**Status:** Egatari 1.1, released on 2026-12-30 (tag `v1.1.0`). It adds labels on emphasis marks (§8.5) to Egatari 1.0, which was frozen on 2026-12-20 (tag `v1.0.0`); [CHANGES.md](CHANGES.md) lists every place that changed. Minor versions only add what 1.0 readers and players already ignore (§7.1); corrections that do not change what a conforming file, reader or player does are listed in [CHANGES.md](CHANGES.md). Sections marked *Draft* below are not part of 1.0 conformance.
+**Status:** Egatari 1.1, released on 2026-12-30 (tag `v1.1.0`). It adds labels on emphasis marks (§8.5) to Egatari 1.0, which was frozen on 2026-12-20 (tag `v1.0.0`). Minor versions only add what 1.0 readers and players already ignore (§7.1); [CHANGES.md](CHANGES.md) lists what each version added, and the corrections that do not change what a conforming file, reader or player does. Sections marked *Draft* below are not part of 1.1 conformance.
 **Editors:** Gendo Kumoi (Nagaoka University of Technology).
 **Companion:** [Egatari Player 1.1](egatari-player-1.0.md) — how players show an Egatari file (modes, layouts, playback, links, embedding), versioned separately.
 **Reference implementation:** [Egatari Studio](https://github.com/egatari/egatari-studio) (producer and editor, https://studio.egatari.org/), which bundles Egatari Player.
@@ -173,7 +173,7 @@ The archive layer — including `extensions` — is readable by anyone who holds
 
 ### 3.8 Attachments
 
-> Draft. Usable without the article layer (§9C); not part of 1.0 conformance until this note is removed.
+> Draft. Usable without the article layer (§9C); not part of conformance until this note is removed.
 
 An **attachment** is a file carried for readers rather than for rendering — the original TeX or Word source, the typeset PDF, a notebook, a data set — that does nothing when opened. "Attachment" names how a file is treated, not what it contains (as `Content-Disposition: attachment` in MIME).
 
@@ -555,12 +555,12 @@ A mark points at part of the slide while the narration names it. Marks are part 
 - **Effects.** `underline` (default), `circle`, `box`, `spot` (the slide's content except the target dimmed; the slide's title, conclusion line and page number stay as they are), `laser` (a point of light that stays briefly). The effect names are the vocabulary; how each is drawn is the player's, in `--emph` over `--bg`. A 1.0 file uses only these five; a player MUST draw an effect it does not know as `underline`, so that a later minor version can add effects that 1.0 players still play.
 - **Targets.** An element of the slide with `id="ID"` or `data-mark="ID"` (use `data-mark` when the same target name occurs on several slides), or a part of math marked with `\htmlId{ID}{…}` or `\htmlData{mark=ID}{…}`.
 - **Timing.** A mark starts at its boundary's cue time plus `lead` (§5.5) when the step's audio is synchronised (§5.3); otherwise the marks start one after another every `gap` = 0.9 s from the end of the step's motion. A mark takes `draw` = 0.5 s to appear, lasts until the end of the step or for `hold` seconds (`laser`: 1.5 s by default), and fades over 0.3 s. At most one `spot` and one `laser` are shown at a time. At *(i, k, ∞)* only the marks still shown at the step's end are visible; each step's marks are its own.
-- **Labels** (new in 1.1). `{mark:ID|effect|label=text}` puts a short text beside the target, for example to say what a term of an equation stands for. `text` is plain text on one line, in the language of the document; it runs to the next `|` or `}`, MUST NOT be empty and MUST NOT contain `{`, `}` or `|`. A producer reports an empty label and leaves it out.
+- **Labels** (new in 1.1). `{mark:ID|effect|label=text}` puts a short text beside the target, for example to say what a term of an equation stands for. `text` is plain text on one line, in the language of the document; it runs to the next `|` or `}`, white space at its start and end is removed, and it MUST NOT be empty and MUST NOT contain `{`, `}` or `|`. A producer reports an empty label and leaves it out.
   - *Drawing.* While the mark is shown, the player shows the label beside the target and visibly joined to it, in `--term` over `--bg`. The label appears, stays and fades with its mark, and is shown at *(i, k, ∞)* when its mark is.
   - *Place.* The player chooses the place from the slide's layout at *(i, k, ∞)*, so that it depends neither on *t* nor on the order of calls. A label MUST stay within the stage and MUST NOT cover its own target; it SHOULD NOT cover other text, the slide's title or conclusion line, or another label.
   - *Not narration.* A label is not part of the turn's display text, captions, `ttsParts` or `inputHash` (§5.4), and is never spoken: adding a label to a mark, changing it or removing it never makes audio stale.
   - *Reading.* In the readable layer a producer writes each label after the turns of its step (§2.1). A player exposes a label to assistive technology when it appears, like other content a step reveals (Player P9).
-  - A player of 1.0 ignores the label and draws the mark (§7.1).
+  - A player of 1.0 ignores the label and draws the mark (§7.1). An editor of 1.0 may read the option as an effect it does not know: it keeps the text of the script, but when it builds the file again it may draw the mark as `underline` without the label, and it may report the audio of the step as stale.
 - Marks are not printed, except a mark with a label that is shown at the slide's final state: it is printed with its label. In a step without audio, `max(hold, marksEnd + pad_after)` replaces `hold` in §5.5.
 - In the runtime layer, `deck-marks` (§4) lists each step's boundaries.
 
@@ -608,7 +608,7 @@ Platforms may need information that Egatari does not define (e.g. questions to a
 
 ## 9B. Signatures (feature `signatures-v1`, draft)
 
-> Draft. Not part of the 1.0 conformance requirements until this note is removed. Interoperability with C2PA Content Credentials is planned for a later version (statement → claim and hard binding, `derivedFrom` → ingredient, affiliation → identity assertion).
+> Draft. Not part of the conformance requirements until this note is removed. Interoperability with C2PA Content Credentials is planned for a later version (statement → claim and hard binding, `derivedFrom` → ingredient, affiliation → identity assertion).
 
 A rights holder MAY sign a file so that players can show who signed it and whether it has changed since. Signatures make genuine copies verifiable; they cannot prevent modification, and an attacker can remove the signature block entirely. `signatures-v1` is ignorable and MUST NOT be listed in `requires`.
 
@@ -659,7 +659,7 @@ Signing certificates that contain personal data beyond name and affiliation (e.g
 
 ## 9C. Article layer (feature `article-v1`, draft)
 
-> Draft. Motivation: one file as *paper + code + talk* ("arXiv + GitHub + conference"). Not part of 1.0 conformance until this note is removed. Open questions: Appendix A, issue 7.
+> Draft. Motivation: one file as *paper + code + talk* ("arXiv + GitHub + conference"). Not part of conformance until this note is removed. Open questions: Appendix A, issue 7.
 
 A document MAY carry an **article**: long-form text (a paper, a textbook chapter) that is the *read face* of the same content whose *talk face* is the slides and narration (§1.0). Neither face is the master; they are linked both ways (§9C.5).
 
