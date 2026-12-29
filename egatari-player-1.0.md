@@ -1,8 +1,8 @@
-# Egatari Player 1.0
+# Egatari Player 1.1
 
-**Status:** Egatari Player 1.0, frozen on 2026-12-20 together with Egatari 1.0 (tag `v1.0.0`; split from the format specification on 2026-10-25). Changes are listed in [CHANGES.md](CHANGES.md). It is versioned separately from the format: a player states which Egatari format versions it plays and which version of this document it follows.
+**Status:** Egatari Player 1.1, released on 2026-12-30 together with Egatari 1.1 (tag `v1.1.0`). It adds one recommendation to Egatari Player 1.0 (frozen on 2026-12-20, tag `v1.0.0`): playback pauses before the answer to a question (P1). Changes are listed in [CHANGES.md](CHANGES.md). It is versioned separately from the format: a player states which Egatari format versions it plays and which version of this document it follows.
 **Editors:** Gendo Kumoi (Nagaoka University of Technology).
-**Companion:** [Egatari 1.0](egatari-1.0.md), the format (referred to as *format*). References written §n are to the format; references written Pn are to this document.
+**Companion:** [Egatari 1.1](egatari-1.0.md), the format (referred to as *format*). References written §n are to the format; references written Pn are to this document.
 **License of this document:** [CC BY 4.0](LICENSE.md).
 
 The format describes what a document is: its slides, steps, narration, article, audio and components, and how they are stored in one HTML file. This document describes how a **player** shows an Egatari file. Players are separate from the format and anyone may write one (format §4.1); every Egatari file carries one conforming player, the bundled player, so that it plays anywhere.
@@ -147,7 +147,7 @@ The first start of audio SHOULD happen through the player's own start control, b
 
 ## P9. Conformance
 
-A conforming player of Egatari Player 1.0:
+A conforming player of Egatari Player 1.1:
 
 - MUST render any *(i, k, t)* of the stage deterministically (format §1.1), including *(i, k, ∞)*;
 - MUST implement the `talk` mode with playback (P1); the `read` face of an article (format §9C) belongs to the `article-v1` feature, which a player MAY implement (a player that does not shows the slides and narration, format §9C.10) and, when it does, MUST implement as this document and format §9C describe;

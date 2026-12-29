@@ -1,12 +1,12 @@
 cff-version: 1.2.0
 message: "If you refer to the Egatari file format, please cite it as below."
 type: dataset
-title: "Egatari 1.0: an open file format for narrated, animated slides"
+title: "Egatari 1.1: an open file format for narrated, animated slides"
 abstract: >-
   Egatari (絵語り) is an open file format for narrated, animated slides:
   one HTML file that plays as a talk, a video or a book, offline, and keeps
-  its editable source. This record holds the specification (Egatari 1.0 and
-  Egatari Player 1.0), the JSON Schemas and the conformance fixtures.
+  its editable source. This record holds the specification (Egatari 1.1 and
+  Egatari Player 1.1), the JSON Schemas and the conformance fixtures.
   The text is licensed under CC BY 4.0; the schemas, fixtures and tools under
   the MIT License.
 authors:
@@ -25,5 +25,5 @@ keywords:
   - narration
   - educational materials
   - HTML
-version: "1.0.2"
-date-released: "2026-12-23"
+version: "1.1.0"
+date-released: "2026-12-30"

@@ -1,8 +1,8 @@
-# Egatari 1.0
+# Egatari 1.1
 
-**Status:** Egatari 1.0, frozen on 2026-12-20 (tag `v1.0.0`). Later minor versions only add what 1.0 readers and players already ignore (§7.1); corrections that do not change what a conforming file, reader or player does are listed in [CHANGES.md](CHANGES.md). Sections marked *Draft* below are not part of 1.0 conformance.
+**Status:** Egatari 1.1, released on 2026-12-30 (tag `v1.1.0`). It adds labels on emphasis marks (§8.5) to Egatari 1.0, which was frozen on 2026-12-20 (tag `v1.0.0`); [CHANGES.md](CHANGES.md) lists every place that changed. Minor versions only add what 1.0 readers and players already ignore (§7.1); corrections that do not change what a conforming file, reader or player does are listed in [CHANGES.md](CHANGES.md). Sections marked *Draft* below are not part of 1.0 conformance.
 **Editors:** Gendo Kumoi (Nagaoka University of Technology).
-**Companion:** [Egatari Player 1.0](egatari-player-1.0.md) — how players show an Egatari file (modes, layouts, playback, links, embedding), versioned separately.
+**Companion:** [Egatari Player 1.1](egatari-player-1.0.md) — how players show an Egatari file (modes, layouts, playback, links, embedding), versioned separately.
 **Reference implementation:** [Egatari Studio](https://github.com/egatari/egatari-studio) (producer and editor, https://studio.egatari.org/), which bundles Egatari Player.
 **License of this document:** [CC BY 4.0](LICENSE.md). Schemas, fixtures and tools are MIT ([LICENSE](LICENSE)).
 **Repository:** https://github.com/egatari/egatari-spec · **Site:** https://egatari.org/
@@ -44,7 +44,7 @@ A document is a sequence of slides. Each slide has steps `0..n` and optionally a
 
 ### 1.2 Faces and views
 
-A document has up to two **faces**: `talk` (slides and narration) and `read` (the article, §9C). How a player shows them — the display modes (`talk`, `video`) and playback, the option to preview later steps, layouts, panes and detached windows — is specified separately in **Egatari Player 1.0** ([egatari-player-1.0.md](egatari-player-1.0.md)), referred to below as *Player*. Players are separate from the format and anyone may write one (§4.1). The file carries only the author's intent:
+A document has up to two **faces**: `talk` (slides and narration) and `read` (the article, §9C). How a player shows them — the display modes (`talk`, `video`) and playback, the option to preview later steps, layouts, panes and detached windows — is specified separately in **Egatari Player 1.1** ([egatari-player-1.0.md](egatari-player-1.0.md)), referred to below as *Player*. Players are separate from the format and anyone may write one (§4.1). The file carries only the author's intent:
 
 - **Primary face.** `metadata.primary`: `"talk"` or `"read"` (default `"talk"`; an article-only document is `"read"`, §4).
 - **Offered views.** `metadata.offer`: `{modes?, faces?, open?}` — `modes` a non-empty subset of `talk`, `video` (identifiers defined in Player P1; players read the former `learn` as `talk`); `faces` a non-empty subset of `talk`, `read`; `open` `{mode?, face?}`. Producers copy it into `deck-meta.offer`, so that play-only derivatives keep it. **This is the author's intent, not access control:** anyone who has the file can play it in any mode (§11); a host that must enforce a policy does so in its own frame (Player P8, §10.1). How players apply it: Player P1.
@@ -90,7 +90,7 @@ Structure: one `<section id="egatari-readable">` containing, per slide, `<articl
 | Member | Req. | Meaning |
 |---|---|---|
 | `format` | MUST | the string `"egatari"` |
-| `version` | MUST | `{major, minor}` of this specification the index follows (1.0 → `{"major":1,"minor":0}`) |
+| `version` | MUST | `{major, minor}` of this specification the index follows (1.0 → `{"major":1,"minor":0}`, 1.1 → `{"major":1,"minor":1}`) |
 | `profile` | MUST | `"core"` or `"extended"` (§6) |
 | `requires` | MUST | feature identifiers a reader must understand to edit (§3.5). May be empty |
 | `contracts` | MUST | `{source}` integer version of the authoring syntax (§7.1, §8) |
@@ -575,7 +575,7 @@ A morph moves elements that two consecutive slides share from their place on the
 
 ## 9. Playing an Egatari file
 
-How players play an Egatari file — playback, following links, learner data, tracking adapters, source extraction and embedding — is specified in Egatari Player 1.0 (Player P3–P8). This section keeps what the file itself guarantees to every player.
+How players play an Egatari file — playback, following links, learner data, tracking adapters, source extraction and embedding — is specified in Egatari Player 1.1 (Player P3–P8). This section keeps what the file itself guarantees to every player.
 
 ### 9.1A Links to slides
 
@@ -891,7 +891,7 @@ Trials with six chat models (2026-10-24) found that models write valid Egatari T
 | Class | Requirement summary |
 |---|---|
 | **Document — Core / Extended** | valid runtime layer; if portable, valid archive layer of that profile; readable layer (§2.1) |
-| **Player — Core / Extended** | conforms to Egatari Player 1.0 (Player P9); resolves `egatari:` audio; Extended players run embedded component code |
+| **Player — Core / Extended** | conforms to Egatari Player 1.1 (Player P9); resolves `egatari:` audio; Extended players run embedded component code |
 | **Editor** | safe import (§11), tier A at least, §7, preserves unknown members and `docId` |
 | **Producer** | writes conforming documents; §3.3 exclusions; §5 audio rules |
 | **LMS Binding** | packages a document for a learning platform per a binding document (SCORM 1.2 in 1.0; bindings for xAPI and cmi5 are not defined and may be added later) |
@@ -926,7 +926,7 @@ A host MAY supply its own controls and restrict navigation (§1.2), and MAY rest
 - Producers and editors that read an Egatari file from its unpacked folder MUST read only regular files (not FIFOs, devices or sockets), MUST count the bytes actually read against their limits (a size reported before reading is only an estimate), and MUST NOT follow symbolic links, junctions or aliases that resolve outside that folder (or outside the authorized component or theme root), for reads as well as writes, including backups and their cleanup; a file read from outside would be exposed to the file's own scripts.
 - A tool that unpacks an archive into a folder MUST refuse paths through version-control directories (§3.3, *Writing to a folder*), so that a file cannot plant configuration or hooks that run when the user works in that folder.
 - Hashes in this format detect corruption; they do not authenticate authorship.
-- **Modification cannot be prevented, and authenticity is not guaranteed by Egatari 1.0.** Anyone can alter a file and present it as someone else's original (e.g. to misrepresent what a teacher teaches). The optional feature `signatures-v1` (§9B, draft) lets a rights holder sign a file so that players can show whether a copy is unmodified since signing and who signed it; signatures make genuine copies verifiable, they do not make forgery impossible. Until then, players and hosts MUST NOT present any file as verified or authentic, and metadata such as `creators` MUST be described as claims.
+- **Modification cannot be prevented, and authenticity is not guaranteed by Egatari 1.1.** Anyone can alter a file and present it as someone else's original (e.g. to misrepresent what a teacher teaches). The optional feature `signatures-v1` (§9B, draft) lets a rights holder sign a file so that players can show whether a copy is unmodified since signing and who signed it; signatures make genuine copies verifiable, they do not make forgery impossible. Until then, players and hosts MUST NOT present any file as verified or authentic, and metadata such as `creators` MUST be described as claims.
 
 ## 12. Media type and identification
 
@@ -960,4 +960,4 @@ The numbers are kept, because other documents cite them. **Settled for 1.0:** 1A
 11. Audio watermarks (§5.2, §7.3): which schemes to name, whether producers of cloned voices should embed one by default, detection without network access, and how robust common schemes are to the reference post-processing (−20 LUFS, MP3).
 12. ~~Extension governance.~~ Specified (2026-10-29): §9A (versions, review of extensions that connect or send data, features vs extensions) and [`extensions.md`](extensions.md) (statuses, how to propose, the definition template, criteria for `candidate` and `stable`). Still open: adding editors, and an outside review for extensions that connect, once there is an outside proposal (foresight C1).
 13. Encrypted files: a mode where the archive and runtime layer are encrypted inside the same single file and the player asks for a key before showing anything (Web Crypto, AES-GCM), as an alternative to password-protected archives sent with the password by a second e-mail ("PPAP"). To settle: how the key reaches the viewer — a passphrase, a key in a link's fragment, keys wrapped for named recipients' public keys (age/X25519, or a passkey-based scheme), or the access control of the place the file is shared from — and how this interacts with signatures (6), play-only derivatives and editors.
-14. Attachments (§3.8) stay a draft in 1.0 and become normative in 1.1, after they are used: they are ignorable (§3.5), so adding them later breaks no 1.0 player or file (§7.1). 1.1 also needs a way for a player in a sandboxed frame, which cannot start a download itself, to ask its host to save an attachment (a `saveAttachment` event in Player P8, like `openLink`).
+14. Attachments (§3.8) stay a draft in 1.0 and 1.1 and become normative in a later minor version, after they are used: they are ignorable (§3.5), so adding them later breaks no 1.0 player or file (§7.1). That version also needs a way for a player in a sandboxed frame, which cannot start a download itself, to ask its host to save an attachment (a `saveAttachment` event in Player P8, like `openLink`).

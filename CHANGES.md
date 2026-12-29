@@ -2,12 +2,13 @@
 
 Egatari 1.0 and Egatari Player 1.0 were frozen on 2026-12-20 and tagged `v1.0.0`. Later versions follow semver: a minor version only adds what 1.0 readers and players ignore (§7.1); a patch only corrects text without changing what a conforming file, reader or player does. Before 1.0 the specification was an Editor's Draft, with dated snapshots tagged `wd-YYYY-MM-DD` (Working Draft); they are listed below.
 
-## 1.1.0 (draft, not released)
+## 1.1.0 (2026-12-30)
 
-New rules; both only add what 1.0 readers and players ignore (§7.1).
+New rules; both only add what 1.0 readers and players ignore (§7.1). The files keep their names (`egatari-1.0.md`, `egatari-player-1.0.md`), so that links to them keep working.
 
 - §8.5 *Labels* (new; owner, 2026-12-26): a mark may carry a short text shown beside its target, `{mark:ID|effect|label=text}`. `deck-marks` (§4, schema) has the optional member `label`; the label is not in `inputHash` (§5.4); the readable layer (§2.1) lists the labels after the turns of their step; a mark whose label is shown at the slide's final state is printed. Fixtures: `runtime/` (labels) and `input-hash/` (a mark with and without a label has the same hash).
 - Player P1 *Playback* (owner, 2026-12-26): in `talk`, playback SHOULD pause before the step that shows the answer to a component's question.
+- Appendix A item 14 (clarification): attachments (§3.8) stay a draft in 1.1; it said that they become normative in 1.1.
 
 ## 1.0.2 (2026-12-23)
 

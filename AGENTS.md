@@ -2,7 +2,7 @@
 
 Rules for anyone, human or AI agent, changing this repository. What the files are is in [README.md](README.md).
 
-- The text is English. Egatari 1.0 and Egatari Player 1.0 are frozen (`v1.0.0`). Later versions follow semver as [CHANGES.md](CHANGES.md) says: a minor version only adds what 1.0 readers and players ignore (§7.1); a patch only corrects text without changing what a conforming file, reader or player does. Extensions and bindings keep their own status.
+- The text is English. Egatari 1.0 and Egatari Player 1.0 are frozen (`v1.0.0`). The current version is 1.1 (`v1.1.0`). Later versions follow semver as [CHANGES.md](CHANGES.md) says: a minor version only adds what 1.0 readers and players ignore (§7.1); a patch only corrects text without changing what a conforming file, reader or player does. Extensions and bindings keep their own status.
 - Record every change in CHANGES.md: say whether it is a clarification or a new rule, and date decisions.
 - New features, changes to what a MUST or SHOULD requires, and tags (`v*`, `wd-*`) are decided by the maintainer. Clarifications that change no behaviour can go in directly with passing tests.
 - Fixtures are generated, not edited by hand: `fixtures/documents/` is written by Egatari Studio's `tools/portable-fixtures.mjs` (name the Studio commit and player version in the commit); `fixtures/documents-1.0/` comes from `node tools/derive-1.0-fixtures.mjs`.
