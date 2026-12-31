@@ -2,6 +2,20 @@
 
 Egatari 1.0 and Egatari Player 1.0 were frozen on 2026-12-20 and tagged `v1.0.0`. Later versions follow semver: a minor version only adds what 1.0 readers and players ignore (§7.1); a patch only corrects text without changing what a conforming file, reader or player does. Before 1.0 the specification was an Editor's Draft, with dated snapshots tagged `wd-YYYY-MM-DD` (Working Draft); they are listed below.
 
+## 1.2.0 (Editor's Draft)
+
+New rules. Players of 1.0 and 1.1 ignore them and still play the files; editors of 1.0 and 1.1 refuse to edit a file with speakers, because they would misread its script.
+
+- §8.2 *Speakers* (new; owner, 2026-12-16 and 2027-01-01): the script declares named speakers before its first heading, `@speaker <id> <role> <name>`, and their turns start with their names. Roles are `expert`, `novice`, and the new `facilitator` and `peer` (§1.3), which can also start a turn without a declaration. There is no limit on the number of speakers.
+- §3.5: feature `speakers-v1`, in `requires` of files that use them, and only of those.
+- §3.6 and §4: `metadata.speakers`, copied to `deck-meta.speakers`; `speaker` in the turns of `deck-narration`. §2.1: the names of declared speakers in the readable layer.
+- §5.4 `inputHash`: a turn of a declared speaker has `"@<id>"` in place of its role; the hash of every other turn is unchanged. §5.2: `recipe.speakers` and `recipe.speakerVoices`.
+- §7.2: declaring, changing or removing speakers is a tier A edit.
+- Player P3 *Captions*: in a step of two or more speakers, captions SHOULD name the declared ones.
+- Extension `cast`: `speakers`, the characters of declared speakers, and which character is shown when several share a side.
+- §4 `deck-narration`: optional `textSegments`, the display text of a turn in segments by language, so that players can mark passages with `lang`.
+- §8.2 *Language spans* (clarification): a tag in which a variant or a singleton occurs twice is not accepted; RFC 5646 does not allow it, although it counts it under "valid" rather than "well-formed" tags.
+
 ## 1.1.0 (2026-12-30)
 
 New rules; both only add what 1.0 readers and players ignore (§7.1). The files keep their names (`egatari-1.0.md`, `egatari-player-1.0.md`), so that links to them keep working.

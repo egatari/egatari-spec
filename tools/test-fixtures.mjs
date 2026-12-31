@@ -44,6 +44,15 @@ for (const kind of ['valid', 'invalid']) {
     console.log(`${pass ? 'ok  ' : 'FAIL'} runtime/${kind}/${f}${pass ? '' : ' ' + (v ? JSON.stringify(v.errors?.slice(0, 2)) : 'no schema')}`);
   }
 }
+// What the schemas cannot say (§3.6, §4): speaker ids and names are unique; textSegments concatenate to text.
+{
+  const read = (...p) => JSON.parse(fs.readFileSync(path.join(root, 'fixtures', ...p), 'utf8'));
+  const sp = read('index', 'valid', 'speakers.json').metadata.speakers;
+  const turns = Object.values(read('runtime', 'valid', 'deck-narration.speakers.json')).flatMap((s) => Object.values(s).flat());
+  const checks = { 'speakers unique': ['id', 'name'].every((k) => new Set(sp.map((s) => s[k])).size === sp.length),
+    'textSegments = text': turns.every((t) => !t.textSegments || t.textSegments.map((x) => x.text).join('') === t.text) };
+  for (const [name, pass] of Object.entries(checks)) { total++; if (!pass) failed++; console.log(`${pass ? 'ok  ' : 'FAIL'} ${name}`); }
+}
 const BLOCK_IDS = ['deck-meta', 'deck-narration', 'deck-marks', 'deck-audio', 'deck-timing', 'deck-attachments', 'deck-extensions'];
 for (const d of ['documents', 'documents-1.0', 'tier-a']) {
   const dir = path.join(root, 'fixtures', d);
@@ -65,7 +74,7 @@ for (const d of ['documents', 'documents-1.0', 'tier-a']) {
     console.log(`${pass ? 'ok  ' : 'FAIL'} ${d}/${f} runtime blocks${pass ? '' : ' ' + bad.join('; ')}`);
   }
 }
-const vectors = JSON.parse(fs.readFileSync(path.join(root, 'fixtures', 'input-hash', 'expected.json'), 'utf8'));
+const vectors = Object.assign({}, ...['expected.json', 'speakers.expected.json'].map((f) => JSON.parse(fs.readFileSync(path.join(root, 'fixtures', 'input-hash', f), 'utf8'))));
 for (const [key, v] of Object.entries(vectors)) {
   const h = crypto.createHash('sha256').update(v.canonical, 'utf8').digest('hex');
   const pass = h === v.inputHash;

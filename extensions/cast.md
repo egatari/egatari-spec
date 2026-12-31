@@ -15,6 +15,7 @@ Characters for the narration's speakers. A file declares its characters once. Pl
   "size": "small" | "medium" | "large"?,
   "characters": { "<id>": <character> },
   "roles": {"expert": "<id>", "novice": "<id>"?},
+  "speakers": {"<speaker id>": "<id>", …}?,
   "side": {"expert": "right", "novice": "left"}?,
   "faces": { "<stepKey>": [[turn, bound, "<expression>"], …] }?,
   "timing": { "<stepKey>": <timing> }?,
@@ -25,6 +26,7 @@ Characters for the narration's speakers. A file declares its characters once. Pl
 - `form`: `face` (a head at a bottom corner of the slide) or `band` (a band along the bottom holding the heads and the current line). Without `form`, characters are declared for components only and the layout is unchanged.
 - `size`: the size of the heads with `form: face` (§2.4): `small` (default), `medium` or `large`. One size for the file, chosen by the author for the lesson (small beside a talk, large when the characters carry the narration). Ignored with `form: band`.
 - `roles`: the character of each narration role (core §1.3: single-speaker files use `expert` only). `side`: defaults `expert` right, `novice` left.
+- `speakers` (Egatari 1.2): the character of each declared speaker (core §8.2 *Speakers*), and, under the keys `facilitator` and `peer`, of turns of these roles without a declared speaker. A turn whose speaker is not listed uses `roles`; one of role `facilitator` then counts as `expert`, and of role `peer` as `novice`. A character stands on the side of its speaker's role, `facilitator` as `expert` and `peer` as `novice`. When several characters share a side, one is shown at a time: the one that spoke last on that side of the slide up to the current position, or, before any has spoken, the first that will. In captions and lines, the declared name of a speaker is used, not the character's `name`.
 - `faces`: where the narration's expressions (§2.5) stand, written by the producer from the `{face}` constructs of each step: `turn` the index of the turn in the step, `bound` the index in the step's `bounds` of the boundary before it in that turn, or `null` when it stands before any boundary of the turn. In source order.
 - `timing`: §2.3. Steps are addressed by step key (`<slide id>:<step>`), as in `index.audio`.
 - `facePart`: in `deck-extensions` only, the library part that draws drawn looks (§2.1), written by the producer when a character has a drawn look and the producer carries such a part (core §6.1).

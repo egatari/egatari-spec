@@ -1,8 +1,8 @@
-# Egatari Player 1.1
+# Egatari Player 1.2
 
-**Status:** Egatari Player 1.1, released on 2026-12-30 together with Egatari 1.1 (tag `v1.1.0`). It adds one recommendation to Egatari Player 1.0 (frozen on 2026-12-20, tag `v1.0.0`): playback pauses before the answer to a question (P1). Changes are listed in [CHANGES.md](CHANGES.md). It is versioned separately from the format: a player states which Egatari format versions it plays and which version of this document it follows.
+**Status:** Editor's Draft of Egatari Player 1.2; the current release is 1.1 (2026-12-30, tag `v1.1.0`). 1.2 adds one recommendation: captions name the speakers (P3). 1.1 added one to Egatari Player 1.0 (frozen on 2026-12-20, tag `v1.0.0`): playback pauses before the answer to a question (P1). Changes are listed in [CHANGES.md](CHANGES.md). It is versioned separately from the format: a player states which Egatari format versions it plays and which version of this document it follows.
 **Editors:** Gendo Kumoi (Nagaoka University of Technology).
-**Companion:** [Egatari 1.1](egatari-1.0.md), the format (referred to as *format*). References written §n are to the format; references written Pn are to this document.
+**Companion:** [Egatari 1.2](egatari-1.0.md), the format (referred to as *format*). References written §n are to the format; references written Pn are to this document.
 **License of this document:** [CC BY 4.0](LICENSE.md).
 
 The format describes what a document is: its slides, steps, narration, article, audio and components, and how they are stored in one HTML file. This document describes how a **player** shows an Egatari file. Players are separate from the format and anyone may write one (format §4.1); every Egatari file carries one conforming player, the bundled player, so that it plays anywhere.
@@ -64,7 +64,7 @@ The usual layouts are named combinations:
 
 A conforming player MUST: render any *(i, k, t)* deterministically; implement the modes that P9 requires and the preview option (P1); play the formats in format §5.1; start audio only after a user gesture (a visible start/resume control); pause when the page is hidden; honor `prefers-reduced-motion` by rendering final states, except for a component that declares elapsed time as its content (a clock or countdown, `clock` declared on the component, format §8.4), which still receives the real *t* and drops only decorative motion; and work from `file://` with no network access.
 
-**Captions.** A player SHOULD offer captions of the narration (the turns of the current step, format §4) during playback in `talk` and in `video`, let the viewer turn them on and off and change their size, and remember the choice per viewer (P5).
+**Captions.** A player SHOULD offer captions of the narration (the turns of the current step, format §4) during playback in `talk` and in `video`, let the viewer turn them on and off and change their size, and remember the choice per viewer (P5). When a step has turns of two or more speakers and at least one of them is declared (format §8.2 *Speakers*), captions SHOULD start each turn of a declared speaker with the speaker's name (`speakers` in `deck-meta`), set apart from what is said; a player MAY let the viewer turn the names off. The presenter's notes and the script, where a player shows them, SHOULD name the speakers in the same way. A turn whose `speaker` is not in `speakers` is shown by its role (new in 1.2).
 
 **Files that cannot be played.** When a file is malformed or truncated, or a runtime block or audio record fails its integrity check (format §3), a player SHOULD say so instead of silently showing part of the document, naming what is missing (for example, the audio of some steps).
 
