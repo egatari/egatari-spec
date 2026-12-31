@@ -70,7 +70,8 @@
               "lang": {
                 "type": "string",
                 "minLength": 1,
-                "description": "BCP 47 tag of a language span; omitted for text outside spans."
+                "description": "BCP 47 tag of a language span, in lowercase; omitted for text outside spans.",
+                "pattern": "^[a-z0-9-]+$"
               },
               "text": {
                 "type": "string",

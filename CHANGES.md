@@ -10,6 +10,7 @@ New rules. Players of 1.0 and 1.1 ignore them and still play the files; editors 
 - §3.5: feature `speakers-v1`, in `requires` of files that use them, and only of those.
 - §3.6 and §4: `metadata.speakers`, copied to `deck-meta.speakers`; `speaker` in the turns of `deck-narration`. §2.1: the names of declared speakers in the readable layer.
 - §5.4 `inputHash`: a turn of a declared speaker has `"@<id>"` in place of its role; the hash of every other turn is unchanged. §5.2: `recipe.speakers` and `recipe.speakerVoices`.
+- §8.2 *Joining documents*: speakers of joined documents, and keeping their audio current when only an id changes.
 - §7.2: declaring, changing or removing speakers is a tier A edit.
 - Player P3 *Captions*: in a step of two or more speakers, captions SHOULD name the declared ones.
 - Extension `cast`: `speakers`, the characters of declared speakers, and which character is shown when several share a side.
