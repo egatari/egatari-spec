@@ -12,7 +12,7 @@ New rules. Players of 1.0 and 1.1 ignore them and still play the files; editors 
 - §5.4 `inputHash`: a turn of a declared speaker has `"@<id>"` in place of its role; the hash of every other turn is unchanged. §5.2: `recipe.speakers` and `recipe.speakerVoices`.
 - §8.2 *Joining documents*: speakers of joined documents, and keeping their audio current when only an id changes.
 - §7.2: declaring, changing or removing speakers is a tier A edit.
-- Player P3 *Captions*: in a step of two or more speakers, captions SHOULD name the declared ones.
+- Player P3 *Captions*: in a document that declares two or more speakers, captions SHOULD name the speaker of every turn, also in a step of one turn; with one declared speaker, in the steps that also have a turn of another speaker (owner, 2027-01-01; `wd-2027-01-01` asked for names only in steps of two or more speakers).
 - Extension `cast`: `speakers`, the characters of declared speakers, and which character is shown when several share a side.
 - §4 `deck-narration`: optional `textSegments`, the display text of a turn in segments by language, so that players can mark passages with `lang`.
 - §8.2 *Language spans* (clarification): a tag in which a variant or a singleton occurs twice is not accepted; RFC 5646 does not allow it, although it counts it under "valid" rather than "well-formed" tags.
