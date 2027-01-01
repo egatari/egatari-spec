@@ -373,7 +373,7 @@ An editor MUST NOT execute a builder or runtime supplied by the document in its 
 
 An editor that does not implement `article-v1` MUST NOT perform tier B or C edits on a document whose index has an `article` member, since a rebuild would drop the article (§9C); it MAY perform tier A edits. Changing the article is a tier B edit that rebuilds only the article (§9C.1).
 
-A tier A edit keeps the file's bundled player. When an edit adds speakers to a file whose player is older than this feature, the file plays, but its captions do not name the speakers; the editor SHOULD say so and offer to rebuild the file (tier B).
+A tier A edit keeps the file's bundled player and its `version`, which can then be lower than the version that introduced something the edit adds; what an editor must understand is in `requires` (§3.5). When an edit adds speakers to a file whose player is older than this feature, the file plays, but its captions do not name the speakers; the editor SHOULD say so and offer to rebuild the file (tier B).
 
 Re-export MUST copy untouched blobs byte-for-byte and MUST preserve `docId` (unless saving as a new document, §7.3).
 
